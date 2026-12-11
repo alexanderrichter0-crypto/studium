@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMid slice">
+<defs><linearGradient id="w" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7fbfa9"/><stop offset="1" stop-color="#3f8574"/></linearGradient></defs>
+<rect width="1200" height="420" fill="url(#w)"/>
+<path d="M620 0h150L560 330H410zM830 0h110L730 330H620z" fill="#fff" opacity=".14"/>
+<rect y="330" width="1200" height="90" fill="#d9c3a3"/><rect y="330" width="1200" height="10" fill="#efe0c6"/>
+<rect x="760" y="130" width="270" height="165" rx="10" fill="#f7f7f5"/><rect x="772" y="142" width="246" height="132" rx="4" fill="#fdf6ec"/>
+<circle cx="830" cy="195" r="30" fill="#f08a4b"/><rect x="848" y="205" width="55" height="55" fill="#f3b48a"/><circle cx="975" cy="235" r="20" fill="#3f8574"/>
+<path d="M880 295h30l8 35h-46z" fill="#c9cbc8"/>
+<path d="M1105 330V190" stroke="#2f5d50" stroke-width="5"/><path d="M1105 250c-45-5-65-35-60-65 35 0 60 25 60 65zM1105 215c40-5 62-30 58-62-34 2-56 24-58 62zM1105 290c-34 2-55-14-62-40 30-6 56 8 62 40z" fill="#2f5d50"/>
+<path d="M1078 280h56l-8 52h-40z" fill="#c9785a"/>
+<path d="M690 330l25-120 40-30" fill="none" stroke="#24302d" stroke-width="6" stroke-linecap="round"/><path d="M742 162l45 12-12 32-45-20z" fill="#24302d"/><ellipse cx="690" cy="330" rx="28" ry="6" fill="#24302d"/>
+<rect x="590" y="306" width="46" height="26" rx="5" fill="#fff"/><path d="M598 306l-6-34M612 306v-40M624 306l8-30" stroke="#f08a4b" stroke-width="5" stroke-linecap="round"/>
+</svg>

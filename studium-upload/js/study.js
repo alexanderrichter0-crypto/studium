@@ -1,0 +1,202 @@
+'use strict';
+/* Lernmodus im Vollbild: antippen zum Umdrehen, wischen oder Tasten zum Bewerten */
+const GRADES = [[1, 'Nochmal'], [2, 'Schwer'], [3, 'Gut'], [4, 'Leicht']];
+
+const study = {
+  s: null,
+
+  start(courseId, mode = 'plan') {
+    let queue;
+    if (mode === 'plan') { const t = cards.today(courseId); queue = [...this.shuffle(t.due), ...t.fresh]; }
+    else queue = this.shuffle(cards.of(courseId).filter((c) => mode === 'all' || cards.isHard(c)));
+    if (!queue.length) return toast('Keine Karten dafür');
+    this.close();
+    // practice: freies Üben verändert den Wiederholungsplan nicht
+    this.s = { courseId, practice: mode !== 'plan', queue: queue.map((c) => c.id), total: queue.length, done: 0, right: 0, answered: 0, flipped: false, history: [] };
+    const el = document.createElement('div');
+    el.className = 'study';
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-label', `Lernen: ${course(courseId).name}`);
+    el.style.cssText = colorVar(course(courseId).color);
+    document.body.append(el);
+    document.body.classList.add('studying');
+    this.show();
+  },
+  shuffle(list) {
+    const a = [...list];
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  },
+  card() { return this.s && state.cards.find((c) => c.id === this.s.queue[0]); },
+
+  show() {
+    const s = this.s;
+    s.flipped = false;
+    s.picked = new Set();
+    this.forget();
+    const card = this.card();
+    s.options = card?.options ? this.shuffle(card.options) : null;
+    this.draw();
+  },
+  draw() {
+    const s = this.s;
+    const el = $('.study');
+    const card = this.card();
+    if (!card) return this.finish();
+    const isCloze = /\{\{.+?\}\}/.test(card.front);
+    const options = s.options && s.options.map((o, i) => {
+      const cls = s.flipped ? (o.ok ? 'right' : s.picked.has(i) ? 'wrong' : '') : s.picked.has(i) ? 'picked' : '';
+      return `<button class="option ${cls}" data-opt="${i}" aria-pressed="${s.picked.has(i)}"${s.flipped ? ' disabled' : ''}><b>${i + 1}</b><span>${cards.html(o.t)}</span></button>`;
+    }).join('');
+    el.innerHTML = `<header><button data-s="close" aria-label="Schließen">✕</button>
+        <div class="progress"><i style="width:${(s.done / s.total) * 100}%"></i></div>
+        <span class="small muted">${s.done}/${s.total}</span>
+        <button data-s="undo" aria-label="Rückgängig"${s.history.length ? '' : ' disabled'}>↩</button><button data-s="edit" aria-label="Karte bearbeiten">✎</button></header>
+      <div class="stage"><article class="flash${s.flipped ? ' flipped' : ''}">
+        <p class="small muted">${esc(card.topic || course(s.courseId).name)}${cards.isNew(card) ? ' · neu' : ''}${s.practice ? ' · Übung' : ''}</p>
+        <div class="front">${cards.html(card.front, isCloze && !s.flipped ? 'hide' : '')}</div>
+        ${card.frontImg ? `<img class="card-img" data-img="${esc(card.frontImg)}" alt="Bild zur Frage">` : ''}
+        ${options ? `<div class="options">${options}</div>` : ''}
+        ${s.flipped && (card.back || card.backImg) ? `<hr><div class="back">${cards.html(card.back)}</div>${card.backImg ? `<img class="card-img" data-img="${esc(card.backImg)}" alt="Bild zur Antwort">` : ''}` : ''}
+        ${s.mine ? `<div class="mine"><span class="small muted">Dein Versuch</span><img class="card-img" src="${s.mine}" alt="Deine Zeichnung"></div>` : ''}
+      </article></div>
+      <footer>${s.flipped ? '' : `<button class="scratch" data-s="sketch">✍️ ${s.mine ? 'Neu rechnen' : 'Selbst rechnen oder zeichnen'}</button>`}${s.flipped ? `<div class="grades">${GRADES.map(([g, l]) => {
+    const days = srs.interval(card, g, today(), cards.examDate(s.courseId));
+    return `<button class="g${g}${s.suggest === g ? ' suggest' : ''}" data-grade="${g}"><b>${l}</b><small>${s.practice ? g : days ? `${days} T` : 'gleich'}</small></button>`;
+  }).join('')}</div>` : `<button class="primary flip" data-s="flip">${s.options ? 'Antwort prüfen' : 'Umdrehen'}</button>`}</footer>`;
+    this.swipe($('.flash', el));
+    pics.paint(el);
+  },
+
+  /* Eigener Versuch vor dem Umdrehen: wird neben der Lösung gezeigt, nicht gespeichert */
+  async scratch() {
+    const s = this.s;
+    const card = this.card();
+    const blob = await sketch({ title: 'Dein Versuch' });
+    if (!blob || this.s !== s || this.card() !== card) return;
+    this.forget();
+    s.mine = URL.createObjectURL(blob);
+    this.draw();
+  },
+  forget() { if (this.s?.mine) URL.revokeObjectURL(this.s.mine); if (this.s) this.s.mine = ''; },
+
+  flip() {
+    const s = this.s;
+    if (!s || s.flipped) return;
+    s.flipped = true;
+    s.suggest = 0;
+    if (s.options) s.suggest = s.options.every((o, i) => o.ok === s.picked.has(i)) ? 3 : 1;
+    this.draw();
+  },
+  pick(i) {
+    const s = this.s;
+    if (!s?.options || s.flipped || !s.options[i]) return;
+    s.picked[s.picked.has(i) ? 'delete' : 'add'](i);
+    this.draw();
+  },
+  grade(g) {
+    const s = this.s;
+    const card = this.card();
+    if (!card || !s.flipped) return;
+    s.history.push({ card: { ...card }, queue: [...s.queue], done: s.done, right: s.right, answered: s.answered, logged: !s.practice });
+    s.answered++;
+    if (g > 1) s.right++;
+    s.queue.shift();
+    if (g === 1) s.queue.splice(Math.min(s.queue.length, 4 + Math.floor(Math.random() * 3)), 0, card.id);
+    else s.done++;
+    if (!s.practice) {
+      state.cards[state.cards.indexOf(card)] = srs.answer(card, g, today(), cards.examDate(s.courseId));
+      this.log(1);
+    }
+    this.show();
+  },
+  undo() {
+    const s = this.s;
+    const last = s?.history.pop();
+    if (!last) return;
+    Object.assign(s, { queue: last.queue, done: last.done, right: last.right, answered: last.answered });
+    const i = state.cards.findIndex((c) => c.id === last.card.id);
+    if (i >= 0) state.cards[i] = last.card;
+    if (last.logged) this.log(-1);
+    this.show();
+  },
+  /* Zählt für Serie und Abzeichen: ein Eintrag pro Tag */
+  log(n) {
+    let entry = state.logs.find((l) => l.examId === 'cards' && l.date === today());
+    if (!entry) state.logs.push(entry = { id: uid(), examId: 'cards', date: today(), units: 0 });
+    entry.units = Math.max(0, entry.units + n);
+    store.save();
+  },
+
+  finish() {
+    const s = this.s;
+    const rate = s.answered ? Math.round((s.right / s.answered) * 100) : 0;
+    const n = planner.streak();
+    this.close();
+    fun.party({
+      icon: '🎉', title: `${s.total} Karten geschafft!`,
+      text: `${rate} % gewusst.${!s.practice && n > 1 ? ` ${n} Tage in Folge.` : ''}`,
+    });
+    render();
+  },
+  close() { this.forget(); $('.study')?.remove(); document.body.classList.remove('studying'); this.s = null; },
+  refresh() { if (this.s) { const c = this.card(); this.s.options = c?.options ? this.shuffle(c.options) : null; this.s.picked = new Set(); this.draw(); } },
+  drop(id) {
+    if (!this.s) return;
+    const before = this.s.queue.length;
+    this.s.queue = this.s.queue.filter((x) => x !== id);
+    if (this.s.queue.length < before) this.s.total--;
+    this.s.history = [];
+    this.show();
+  },
+
+  /* Nach dem Umdrehen: rechts = Gut, links = Nochmal */
+  swipe(el) {
+    let x0 = null;
+    let y0 = 0;
+    let dx = 0;
+    el.onpointerdown = (e) => { if (!e.target.closest('button')) { x0 = e.clientX; y0 = e.clientY; dx = 0; } };
+    el.onpointermove = (e) => {
+      if (x0 === null || !this.s.flipped) return;
+      dx = e.clientX - x0;
+      if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(e.clientY - y0)) return;
+      el.setPointerCapture(e.pointerId);
+      el.style.transform = `translateX(${dx}px) rotate(${dx / 30}deg)`;
+      el.dataset.swipe = dx > 90 ? 'yes' : dx < -90 ? 'no' : '';
+    };
+    el.onpointercancel = () => { x0 = null; el.style.transform = ''; el.dataset.swipe = ''; };
+    el.onpointerup = (e) => {
+      if (x0 === null) return;
+      const moved = Math.hypot(e.clientX - x0, e.clientY - y0);
+      x0 = null;
+      if (!this.s.flipped) { if (moved < 8 && !this.s.options) this.flip(); return; }
+      if (Math.abs(dx) > 90) return this.grade(dx > 0 ? 3 : 1);
+      el.style.transform = '';
+      el.dataset.swipe = '';
+    };
+  },
+};
+
+document.addEventListener('click', (e) => {
+  if (!study.s || !e.target.closest('.study')) return;
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.grade) study.grade(Number(b.dataset.grade));
+  else if (b.dataset.opt) study.pick(Number(b.dataset.opt));
+  else if (b.dataset.s === 'flip') study.flip();
+  else if (b.dataset.s === 'sketch') study.scratch();
+  else if (b.dataset.s === 'undo') study.undo();
+  else if (b.dataset.s === 'edit') cards.form(study.card(), study.s.courseId);
+  else if (b.dataset.s === 'close') { study.close(); render(); }
+});
+
+/* Leertaste/Enter dreht um oder wählt „Gut“, 1–4 bewertet bzw. kreuzt an */
+document.addEventListener('keydown', (e) => {
+  const s = study.s;
+  if (!s || $('dialog[open]') || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+  const n = Number(e.key);
+  if (e.key === 'Escape') { study.close(); render(); }
+  else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (s.flipped) study.grade(s.suggest || 3); else study.flip(); }
+  else if (n >= 1 && n <= 9) { if (s.flipped && n <= 4) study.grade(n); else if (!s.flipped) study.pick(n - 1); }
+  else if (e.key === 'Backspace') study.undo();
+});
