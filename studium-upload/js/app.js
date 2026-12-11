@@ -42,11 +42,12 @@ function settingsForm() {
       { key: 'targetEcts', label: 'ECTS gesamt', type: 'number', min: 1, value: s.targetEcts },
       { key: 'hoursPerDay', label: 'Lernstunden pro Tag', type: 'number', min: 0.5, step: '0.5', value: s.hoursPerDay },
       { key: 'buffer', label: 'Puffertage vor Prüfungen', type: 'number', min: 0, value: s.buffer },
+      { key: 'blockDays', label: 'Tage am Stück pro Fach (0 = alle täglich)', type: 'number', min: 0, value: s.blockDays ?? 2 },
       ...WEEKDAYS.map((d, i) => ({ key: `rest${i}`, label: `Ruhetag ${d}`, type: 'checkbox', value: s.restDays.includes(i) })),
     ],
     onSave: (d) => {
       state.settings = { ...s,
-        name: d.name, startTerm: d.startTerm, targetEcts: num(d.targetEcts, 180), hoursPerDay: num(d.hoursPerDay, 4), buffer: Math.max(0, num(d.buffer)),
+        name: d.name, startTerm: d.startTerm, targetEcts: num(d.targetEcts, 180), hoursPerDay: num(d.hoursPerDay, 4), buffer: Math.max(0, num(d.buffer)), blockDays: Math.max(0, Math.round(num(d.blockDays, 2))),
         restDays: WEEKDAYS.map((_, i) => i).filter((i) => d[`rest${i}`]),
       };
       store.save();
