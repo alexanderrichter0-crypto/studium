@@ -16,7 +16,7 @@ function courseInfo(c) {
   const next = state.events.filter((e) => e.cat === 'vorlesung' && e.date >= today() && feeds.courseFor(e.title)?.id === c.id)
     .sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start)).slice(0, 4);
   const facts = [['Vortragende', c.lecturer], ['Hörsaal', c.room], ['Wochentermine', slots], ['ECTS', fmtNum(num(c.ects))], ['Status', STATUS[c.status]]].filter(([, v]) => v);
-  const links = [['u:find', c.ufind], ['Moodle', c.moodle]].filter(([, u]) => safeLink(u));
+  const links = [['iCloud-Ordner', c.icloud], ['u:find', c.ufind], ['Moodle', c.moodle]].filter(([, u]) => safeLink(u));
   return `<div class="split"><section class="card"><h2>Infos</h2>
       ${facts.map(([k, v]) => `<div class="row"><span class="grow muted">${k}</span><span>${esc(v)}</span></div>`).join('')}
       <div class="actions">${links.map(([l, u]) => `<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${l} ↗</a>`).join('')}
@@ -28,7 +28,7 @@ function courseInfo(c) {
 function courseFiles(c, audio) {
   return `<section class="card"><h2>${audio ? 'Podcasts' : 'Unterlagen'}</h2><div id="files"><p class="empty">Lädt …</p></div>
     <label class="btn primary">${audio ? '+ Audio hochladen' : '+ Dateien ablegen'}<input type="file" multiple hidden data-upload="${esc(c.id)}"${audio ? ' accept="audio/*,video/mp4,.m4a,.mp3,.wav"' : ''}></label>
-    <p class="small muted">${audio ? 'Zum Beispiel die Audio-Zusammenfassung aus Gemini: dort herunterladen, hier hochladen. ' : ''}Dateien bleiben vorerst nur auf diesem Gerät.</p></section>`;
+    <p class="small muted">${audio ? 'Zum Beispiel die Audio-Zusammenfassung aus Gemini: dort herunterladen, hier hochladen. ' : ''}Dateien werden mit deinen Geräten abgeglichen, höchstens 50 MB je Datei.</p></section>`;
 }
 
 function courseDetail(c) {

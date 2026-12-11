@@ -37,6 +37,7 @@ function courseForm(c = {}, defaults = {}) {
       { key: 'color', label: 'Farbe', type: 'select', options: ['Blau', 'Türkis', 'Gelb', 'Grün', 'Violett', 'Rot', 'Pink', 'Orange'].map((l, i) => [i, l]), value: v.color },
       { key: 'room', label: 'Hörsaal', value: v.room },
       { key: 'lecturer', label: 'Vortragende', value: v.lecturer },
+      { key: 'icloud', label: 'iCloud-Ordner (Link)', value: v.icloud, wide: true },
       { key: 'ufind', label: 'u:find-Link', value: v.ufind, wide: true },
       { key: 'moodle', label: 'Moodle-Link', value: v.moodle, wide: true },
       ...[1, 2].flatMap((i) => [
