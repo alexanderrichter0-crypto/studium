@@ -164,6 +164,21 @@ const cards = {
     return sides;
   },
 
+  /* So wird das jeweilige Fach geprüft; ohne Eintrag gilt die gemischte Vorgabe */
+  style(courseId) {
+    return {
+      'plan-prod1': `- Die Prüfung ist Multiple Choice. Mindestens zwei Drittel der Karten sind Multiple Choice mit 4 Antworten und genau einer richtigen.
+- Frag nach Begriffen, Unterschieden zwischen ähnlichen Verfahren, Voraussetzungen und Abbruchkriterien.
+- Zu jedem Rechenverfahren auch Karten mit konkreten Zahlen, im E: steht der Rechenweg.`,
+      'plan-kore': `- Die Prüfung ist Multiple Choice und besteht nur aus Rechenbeispielen. Die meisten Karten sind Rechenaufgaben mit konkreten Zahlen und 4 Ergebnissen, genau eines richtig.
+- Die falschen Ergebnisse entsprechen typischen Rechenfehlern. Im E: steht der Rechenweg Schritt für Schritt.
+- Dazu wenige Karten zu Formeln und zur Reihenfolge der Schritte.`,
+      'plan-mark1': `- Die Prüfung besteht aus Richtig/Falsch-Fragen. Die meisten Karten sind Aussagen mit genau den zwei Antworten "[ ] True" und "[ ] False", davon etwa die Hälfte falsch.
+- Schreib Frage und Antworten auf Englisch. Im E: steht auf Deutsch, warum, und bei falschen Aussagen immer, wie es richtig lautet.
+- Prüfe vor allem, welcher Begriff zu welcher Definition gehört.`,
+    }[courseId] || '- Mische die drei Typen: offene Fragen, Lückentext und Multiple Choice (4 Antworten, mindestens eine richtig, falsche Antworten müssen plausibel sein).';
+  },
+
   prompt(courseId) {
     return `Erstelle aus den angehängten Unterlagen Lernkarten für die Prüfung "${course(courseId).name}" (Uni Wien, Bachelor Internationale Betriebswirtschaft).
 
@@ -171,7 +186,7 @@ Regeln:
 - Deck den gesamten Stoff ab. Eine Karte prüft genau eine Sache.
 - Frag nach Verständnis und Anwendung, nicht nur nach Definitionen. Jede Frage muss für sich allein verständlich sein.
 - Verwende nur, was in den Unterlagen steht. Nichts erfinden.
-- Mische die drei Typen: offene Fragen, Lückentext und Multiple Choice (4 Antworten, mindestens eine richtig, falsche Antworten müssen plausibel sein).
+${this.style(courseId)}
 - Antworten kurz und merkbar.
 
 Gib NUR die Karten aus, exakt in diesem Format, mit einer Leerzeile zwischen den Karten:
@@ -195,7 +210,7 @@ E: warum`;
   importForm(courseId) {
     const dialog = $('#dialog');
     dialog.innerHTML = `<form method="dialog"><h2>Karten mit KI</h2>
-      <ol class="small muted steps"><li><button type="button" data-copy>Prompt kopieren</button></li><li>In Claude oder Gemini einfügen und dein Skript anhängen.</li><li>Die Antwort hier einfügen.</li></ol>
+      <ol class="small muted steps"><li><button type="button" data-copy>Prompt kopieren</button></li><li>In NotebookLM nur die gewünschte Quelle anhaken und den Prompt in den Chat einfügen.</li><li>Die Antwort hier einfügen.</li></ol>
       <textarea name="text" rows="10" placeholder="F: …&#10;A: …" aria-label="Antwort der KI"></textarea>
       <p class="small" data-count></p>
       <div class="buttons"><button type="button" data-cancel>Abbrechen</button><button class="primary" disabled>Übernehmen</button></div></form>`;
