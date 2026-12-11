@@ -5,6 +5,7 @@ const PAGES = [
   ['courses', 'Kurse', 'M4 5a2 2 0 0 1 2-2h14v15H6a2 2 0 0 0-2 2zm0 15a2 2 0 0 0 2 1h14v-3'],
   ['exams', 'Prüfungen', 'M9 11l3 3 8-8M20 12v7H4V5h11'],
   ['cards', 'Karten', 'M7 7h13v13H7zM4 17V4h13'],
+  ['podcast', 'Podcast', 'M4 15v-3a8 8 0 0 1 16 0v3M4 14h3v6H4zM17 14h3v6h-3z'],
   ['calendar', 'Kalender', 'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5'],
   ['semester', 'Semester', 'M4 4h4v16H4zM10 4h4v11h-4zM16 4h4v14h-4z'],
   ['studies', 'Studium', 'M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5'],
@@ -78,6 +79,12 @@ const actions = {
   login: () => cloud.loginForm(),
   logout: () => { cloud.logout(); $('#dialog').close(); toast('Abgemeldet'); },
   'sync-now': async () => { await cloud.sync(); $('#dialog').close(); toast(cloud.status); },
+  'pod-open': (id) => { podcastUi.open.has(id) ? podcastUi.open.delete(id) : podcastUi.open.add(id); render(); },
+  'copy-prompt': async (id) => {
+    const [eventId, key] = id.split(':');
+    try { await navigator.clipboard.writeText(state.events.find((e) => e.id === eventId)[key]); toast('Prompt kopiert'); }
+    catch { toast('Kopieren ging nicht. Halte den Text gedrückt und kopiere ihn.'); }
+  },
   feeds: () => feeds.form(),
   'feed-sync': () => feeds.sync(true),
   'course-tab': (id) => { coursePage.tab = id; render(); },
@@ -108,6 +115,17 @@ const actions = {
     const hh = (n) => `${String(Math.min(23, n)).padStart(2, '0')}:00`;
     calUi.select(date);
     eventForm({ date, start: hh(Number(h)), end: hh(Number(h) + 1) });
+  },
+  'goto-course': (id) => {
+    const [courseId, tab] = id.split('|');
+    if (!course(courseId)) return;
+    Object.assign(coursePage, { id: courseId, tab });
+    location.hash = '#courses/' + courseId;
+  },
+  'goto-podcast': (id) => {
+    podcastUi.open.add(id);
+    location.hash = '#podcast';
+    setTimeout(() => document.getElementById('pod-' + id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
   },
   'cal-info': (id) => {
     const e = state.events.find((x) => x.id === id);

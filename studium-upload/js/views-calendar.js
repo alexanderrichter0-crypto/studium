@@ -1,5 +1,5 @@
 'use strict';
-const CAL_CATS = { vorlesung: ['Vorlesungen', 0], pruefung: ['Prüfungen', 5], frist: ['Anmeldefristen', 2], arbeit: ['Arbeit', 7], lernen: ['Lernen', 1], privat: ['Privat', 6], frei: ['Ferien & Uni', 4] };
+const CAL_CATS = { vorlesung: ['Vorlesungen', 0], pruefung: ['Prüfungen', 5], frist: ['Anmeldefristen', 2], arbeit: ['Arbeit', 7], lernen: ['Lernen', 1], podcast: ['Podcast', 4], privat: ['Privat', 6], frei: ['Ferien & Uni', 3] };
 const HOUR_PX = 52;
 
 const calPref = (() => { try { return JSON.parse(localStorage.getItem('study.cal')) || {}; } catch { return {}; } })();
@@ -23,7 +23,7 @@ const calUi = {
 /* Gespeicherte Termine, Prüfungen und Fristen (auch für die Heute-Ansicht) */
 function calendarItems() {
   const items = state.events.map((e) => {
-    const cat = CAL_CATS[e.cat] ? e.cat : (e.source === 'ical' ? 'vorlesung' : 'privat');
+    const cat = e.prompt ? 'podcast' : CAL_CATS[e.cat] ? e.cat : (e.source === 'ical' ? 'vorlesung' : 'privat');
     return { ...e, cat, color: e.color ?? CAL_CATS[cat][1], eventId: e.id };
   });
   for (const e of state.exams) {
@@ -87,8 +87,19 @@ const minutes = (t) => { const [h, m] = t.split(':').map(Number); return h * 60 
 const timeLabel = (i) => (i.start ? `${i.start}${i.end ? '–' + i.end : ''}` : 'ganztägig');
 
 /* Eintrag als pastellfarbener Block; Klick öffnet das passende Formular */
+/* Wohin ein Klick führt: zur passenden Seite; eigene Termine und Arbeitstage bleiben zum Bearbeiten */
+function calTarget(i) {
+  if (i.prompt) return ['goto-podcast', i.eventId];
+  if (i.workId) return ['edit-work', i.workId];
+  if (i.examId) return ['goto-course', state.exams.find((e) => e.id === i.examId)?.courseId + '|exam'];
+  if (i.courseId) return ['goto-course', i.courseId + '|info'];
+  if (i.source === 'manual') return ['edit-event', i.eventId];
+  const c = feeds.courseFor(i.title);
+  return c ? ['goto-course', c.id + '|info'] : ['cal-info', i.eventId];
+}
+
 function calBlock(i, style = '', cls = '') {
-  const [act, id] = i.workId ? ['edit-work', i.workId] : i.examId ? ['edit-exam', i.examId] : i.courseId ? ['edit-course', i.courseId] : i.source === 'manual' ? ['edit-event', i.eventId] : ['cal-info', i.eventId];
+  const [act, id] = calTarget(i);
   return `<button class="block ${cls}" data-act="${act}" data-id="${esc(id)}" style="${colorVar(i.color)};${style}" title="${esc([i.title, timeLabel(i), i.location].filter(Boolean).join(' · '))}">
     <b>${esc(i.title)}</b><span>${esc([i.start ? timeLabel(i) : '', i.location].filter(Boolean).join(' · '))}</span></button>`;
 }
