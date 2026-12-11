@@ -34,7 +34,7 @@ views.today = () => {
   const hour = new Date().getHours();
   const greet = hour < 11 ? 'Guten Morgen' : hour < 18 ? 'Hallo' : 'Guten Abend';
 
-  const events = calendarItems().filter((i) => i.date === now);
+  const events = calendarItems().filter((i) => i.date === now && !i.plan);
   const hasIcal = state.events.some((e) => e.source === 'ical');
   const slots = hasIcal ? [] : currentCourses().flatMap((c) => courseSlots(c).filter((sl) => sl.day === weekday(now))
     .map((sl) => ({ title: c.name, start: sl.start, end: sl.end, color: c.color, location: c.room })));

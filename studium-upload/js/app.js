@@ -116,6 +116,12 @@ const actions = {
     calUi.select(date);
     eventForm({ date, start: hh(Number(h)), end: hh(Number(h) + 1) });
   },
+  'cal-plan': () => {
+    const on = !onlyPlan();
+    NOT_PLAN.forEach((k) => (on ? calUi.hidden.add(k) : calUi.hidden.delete(k)));
+    calUi.savePref();
+    render();
+  },
   'goto-course': (id) => {
     const [courseId, tab] = id.split('|');
     if (!course(courseId)) return;

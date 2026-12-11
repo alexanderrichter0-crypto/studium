@@ -21,6 +21,23 @@ const calUi = {
 };
 
 /* Gespeicherte Termine, Prüfungen und Fristen (auch für die Heute-Ansicht) */
+/* Lernplan als Kalendereinträge: wird live aus dem Planer berechnet, nichts gespeichert */
+function planItems() {
+  return planner.all().flatMap((p) => {
+    const c = course(p.exam.courseId);
+    if (!c) return [];
+    return p.days.map((date) => {
+      const min = Math.round(p.hoursOn(date) * 60);
+      if (!min) return null;
+      const topic = state.events.find((e) => e.prompt && e.date === date && e.course === c.id)?.title.replace(/^🎧 [^:]+: /, '');
+      const n = Math.max(1, Math.round(min / (p.exam.minPerUnit || 1)));
+      const unit = p.exam.unitLabel || 'Seiten';
+      const amount = `${n} ${n === 1 ? unit.replace(/n$/, '') : unit} · ${min < 90 ? min + ' min' : fmtNum(min / 60) + ' h'}`;
+      return { date, start: '', plan: true, cat: 'lernen', color: c.color, courseId: c.id, title: `📚 ${c.name.replace(/^(VO|UK|KU|UE) /, '')}${topic ? ': ' + topic : ''}`, location: amount };
+    }).filter(Boolean);
+  });
+}
+
 function calendarItems() {
   const items = state.events.map((e) => {
     const cat = e.prompt ? 'podcast' : CAL_CATS[e.cat] ? e.cat : (e.source === 'ical' ? 'vorlesung' : 'privat');
@@ -32,7 +49,7 @@ function calendarItems() {
     if (e.regStart) items.push({ date: e.regStart, title: `Anmeldung ab${e.regStartTime ? ' ' + e.regStartTime : ''}: ${name}`, cat: 'frist', color: 2, examId: e.id });
     if (e.regEnd) items.push({ date: e.regEnd, title: `Anmeldeschluss${e.regEndTime ? ' ' + e.regEndTime : ''}: ${name}`, cat: 'frist', color: 2, examId: e.id });
   }
-  return items.sort((a, b) => a.date.localeCompare(b.date) || (a.start || '').localeCompare(b.start || ''));
+  return [...planItems(), ...items].sort((a, b) => a.date.localeCompare(b.date) || (a.start || '').localeCompare(b.start || ''));
 }
 
 /* Wochentermine der Kurse gelten nur in der Vorlesungszeit des aktuellen Semesters */
@@ -87,9 +104,13 @@ const minutes = (t) => { const [h, m] = t.split(':').map(Number); return h * 60 
 const timeLabel = (i) => (i.start ? `${i.start}${i.end ? '–' + i.end : ''}` : 'ganztägig');
 
 /* Eintrag als pastellfarbener Block; Klick öffnet das passende Formular */
+const NOT_PLAN = ['vorlesung', 'arbeit', 'privat', 'frei'];
+const onlyPlan = () => NOT_PLAN.every((k) => calUi.hidden.has(k));
+
 /* Wohin ein Klick führt: zur passenden Seite; eigene Termine und Arbeitstage bleiben zum Bearbeiten */
 function calTarget(i) {
   if (i.prompt) return ['goto-podcast', i.eventId];
+  if (i.plan) return ['goto-course', i.courseId + '|cards'];
   if (i.workId) return ['edit-work', i.workId];
   if (i.examId) return ['goto-course', state.exams.find((e) => e.id === i.examId)?.courseId + '|exam'];
   if (i.courseId) return ['goto-course', i.courseId + '|info'];
@@ -188,6 +209,7 @@ views.calendar = () => {
           ${monthCells().map((d) => `<button class="${d.startsWith(calUi.month) ? '' : 'other'}${d === today() ? ' today' : ''}${d === calUi.selected ? ' selected' : ''}" data-act="pick-day" data-id="${d}" aria-label="${fmtDate(d)}">${Number(d.slice(8))}</button>`).join('')}</div>
       </div>
       <h3 class="cats-title">Kategorien</h3>
+      <button class="ics" data-act="cal-plan">${onlyPlan() ? 'Alles zeigen' : 'Nur Lernplan'}</button>
       <div class="cats">${Object.entries(CAL_CATS).map(([key, [label, color]]) => `<label style="${colorVar(color)}"><input type="checkbox" data-cat="${key}"${calUi.hidden.has(key) ? '' : ' checked'}><span class="dot"></span>${label}</label>`).join('')}</div>
       <button class="ics" data-act="feeds">Uni-Kalender verbinden</button>
       ${feeds.urls().length ? `<button class="ics" data-act="feed-sync">Jetzt aktualisieren</button>` : ''}
