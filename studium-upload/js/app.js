@@ -102,6 +102,7 @@ const actions = {
   'edit-event': (id) => eventForm(state.events.find((e) => e.id === id)),
   'pick-day': (id) => { calUi.select(id); render(); },
   'open-day': (id) => { calUi.select(id); calUi.view = 'day'; calUi.savePref(); render(); },
+  'day-jump': (id) => { calUi.select(id); calUi.view = 'day'; calUi.savePref(); location.hash = '#calendar'; },
   'cal-view': (id) => { calUi.view = id; calUi.savePref(); render(); },
   'cal-step': (step) => { calUi.step(Number(step)); render(); },
   mini: (step) => {

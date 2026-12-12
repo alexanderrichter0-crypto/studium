@@ -119,13 +119,21 @@ views.exams = () => {
     ${past.length ? `<h2 style="margin-top:28px">Vergangen</h2><div class="grid">${past.map(examCard).join('')}</div>` : ''}`;
 };
 
+/* Kurs als Ordner: Rückseite in Kursfarbe (oder eigenes Bild), zwei Blätter, Glasklappe vorne */
+function folderCard(c) {
+  const deck = cards.of(c.id);
+  const meta = [`${fmtNum(num(c.ects))} ECTS`, STATUS[c.status] || '', c.grade ? `Note ${c.grade}` : ''].filter(Boolean).join(' · ');
+  return `<a class="card course folder" href="#courses/${esc(c.id)}" style="${colorVar(c.color)}"><div class="cover"></div><i class="sheet" aria-hidden="true"></i><i class="sheet two" aria-hidden="true"></i>
+    <div class="body"><h3>${esc(c.name)}</h3><span class="small muted">${esc(meta)}</span>
+    ${deck.length ? `<div class="progress"><i style="width:${cards.mastery(deck) * 100}%"></i></div><span class="small muted">${deck.length} ${deck.length === 1 ? 'Karte' : 'Karten'} · ${Math.round(cards.mastery(deck) * 100)} % sitzen</span>` : ''}</div></a>`;
+}
+
 views.courses = (id) => {
   if (id && course(id)) return courseDetail(course(id));
   const groups = [...new Set(state.courses.map((c) => num(c.semester, 1)))].sort((a, b) => (a === currentSemester() ? -1 : b === currentSemester() ? 1 : a - b));
   return `<div class="head"><div><h1>Kurse</h1><p>Unterlagen und Infos je Kurs</p></div><button class="primary" data-act="add-course">+ Kurs</button></div>
     ${groups.map((g) => `<h2>${g}. Semester · ${termInfo(g)}${g === currentSemester() ? ' (aktuell)' : ''}</h2><div class="grid" style="margin-bottom:24px">
-      ${state.courses.filter((c) => num(c.semester, 1) === g).map((c) => `<a class="card course" href="#courses/${esc(c.id)}" style="${colorVar(c.color)};text-decoration:none;color:inherit"><div class="cover"></div><div class="body">
-        <h3><span class="dot"></span> ${esc(c.name)}</h3><span class="small muted">${fmtNum(num(c.ects))} ECTS · ${STATUS[c.status] || ''}${c.grade ? ' · Note ' + esc(c.grade) : ''}</span></div></a>`).join('')}</div>`).join('')
+      ${state.courses.filter((c) => num(c.semester, 1) === g).map(folderCard).join('')}</div>`).join('')
       || `<p class="empty">Noch keine Kurse.</p><div class="actions">${MY_PLAN.length ? `<button data-act="load-curriculum">Meinen Studienplan laden</button>` : ''}</div>`}`;
 };
 

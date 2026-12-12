@@ -187,6 +187,9 @@ Regeln:
 - Frag nach Verständnis und Anwendung, nicht nur nach Definitionen. Jede Frage muss für sich allein verständlich sein.
 - Verwende nur, was in den Unterlagen steht. Nichts erfinden.
 ${this.style(courseId)}
+- Pro Karte nur eine Information. Listen nicht am Stück abfragen, sondern auf mehrere Karten oder Lückentexte verteilen.
+- Frag leicht verwechselbare Begriffe und Verfahren direkt gegeneinander ab.
+- Im E: steht kurz das Warum, nicht nur das Ergebnis.
 - Antworten kurz und merkbar.
 
 Gib NUR die Karten aus, exakt in diesem Format, mit einer Leerzeile zwischen den Karten:

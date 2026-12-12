@@ -26,6 +26,57 @@ function deadlines() {
   return out.sort((a, b) => a.date.localeCompare(b.date));
 }
 
+/* Wochenleiste: sieben Tage ab heute, Punkte in den Kursfarben, Antippen öffnet den Tag im Kalender */
+function weekStrip(now) {
+  const all = calendarItems();
+  return `<div class="strip mb">${Array.from({ length: 7 }, (_, i) => addDays(now, i)).map((d) => {
+    const colors = [...new Set(all.filter((x) => x.date === d && (x.plan || x.cat === 'pruefung')).map((x) => x.color))].slice(0, 3);
+    return `<button data-act="day-jump" data-id="${d}" class="${d === now ? 'now' : ''}" aria-label="${fmtDate(d)}"><small>${WEEKDAYS[weekday(d)]}</small><b>${Number(d.slice(8))}</b>
+      <span>${colors.map((c) => `<i style="${colorVar(c)}"></i>`).join('')}</span></button>`;
+  }).join('')}</div>`;
+}
+
+/* Der Tagesablauf: Podcast, Lernpensum, Karten und Termine in einer Liste */
+function dayPlan(now, plans, dayItems) {
+  const out = [];
+  for (const e of state.events.filter((x) => x.prompt && x.date === now)) {
+    out.push({ kind: 'podcast', icon: '🎧', color: 4, time: 'früh', title: e.title.replace(/^🎧 /, ''), sub: 'Beim Gassigehen, abends noch einmal',
+      action: `<button data-act="goto-podcast" data-id="${esc(e.id)}">Öffnen</button>` });
+  }
+  for (const p of plans.filter((x) => x.quotaToday > 0 || x.loggedToday > 0)) {
+    const c = course(p.exam.courseId);
+    const done = p.openToday === 0;
+    const unit = p.exam.unitLabel || 'Seiten';
+    out.push({ kind: 'learn', icon: '📖', color: c?.color, done, time: 'lernen', title: c?.name || p.exam.title,
+      sub: `${done ? 'Tagesziel erreicht' : `${fmtNum(p.openToday)} ${unit} offen`} · Prüfung ${relDays(p.exam.date)}`,
+      action: `<button data-act="log-custom" data-id="${esc(p.exam.id)}" aria-label="Andere Menge eintragen">+</button><input type="checkbox" class="switch big" data-goal="${esc(p.exam.id)}"${done ? ' checked disabled' : ''} aria-label="Tagesziel erledigt">` });
+  }
+  for (const id of [...new Set(state.cards.map((c) => c.courseId))].filter(course)) {
+    const t = cards.today(id);
+    const n = t.due.length + t.fresh.length;
+    if (n) out.push({ kind: 'cards', icon: '🃏', color: course(id).color, time: 'Karten', title: course(id).name, sub: `${n} ${n === 1 ? 'Karte' : 'Karten'} · ${t.due.length} wiederholen, ${t.fresh.length} neu`,
+      action: `<button class="primary" data-act="study" data-id="${esc(id)}">Lernen</button>` });
+  }
+  for (const i of dayItems) {
+    out.push({ kind: 'event', icon: i.cat === 'pruefung' ? '🎯' : '📅', color: i.color ?? 4, time: i.start || 'Tag', title: i.title,
+      sub: [i.start && `${i.start}${i.end ? '–' + i.end : ''}`, i.location].filter(Boolean).join(' · ') || 'ganztägig', action: '' });
+  }
+  return out;
+}
+
+/* Ein Vorschlag, womit man jetzt weitermacht */
+function nextStep(list, plans, hour) {
+  const podcast = list.find((x) => x.kind === 'podcast');
+  if (podcast && hour < 11) return { text: `Starte mit dem Podcast: ${podcast.title}`, action: podcast.action };
+  const learn = list.find((x) => x.kind === 'learn' && !x.done);
+  if (learn) return { text: `Als Nächstes ${learn.title}: ${learn.sub}.`, action: '' };
+  const deck = list.find((x) => x.kind === 'cards');
+  if (deck) return { text: `Noch ${deck.sub.split(' · ')[0]} in ${deck.title}.`, action: deck.action };
+  if (list.some((x) => x.kind === 'learn')) return { text: 'Für heute ist alles erledigt. Gönn dir die Pause.', action: '' };
+  const first = plans.flatMap((p) => p.days).sort().find((d) => d > today());
+  return { text: first ? `Heute ist nichts geplant. Weiter geht es am ${fmtDate(first, { weekday: 'long', day: 'numeric', month: 'long' })}.` : 'Lege eine Prüfung mit Stoffmenge an, dann entsteht dein Lernplan.', action: '' };
+}
+
 views.today = () => {
   const now = today();
   const s = state.settings;
@@ -34,11 +85,13 @@ views.today = () => {
   const hour = new Date().getHours();
   const greet = hour < 11 ? 'Guten Morgen' : hour < 18 ? 'Hallo' : 'Guten Abend';
 
-  const events = calendarItems().filter((i) => i.date === now && !i.plan);
+  const events = calendarItems().filter((i) => i.date === now && !i.plan && !i.prompt);
   const hasIcal = state.events.some((e) => e.source === 'ical');
   const slots = hasIcal ? [] : currentCourses().flatMap((c) => courseSlots(c).filter((sl) => sl.day === weekday(now))
     .map((sl) => ({ title: c.name, start: sl.start, end: sl.end, color: c.color, location: c.room })));
   const dayItems = [...events, ...slots].sort((a, b) => (a.start || '').localeCompare(b.start || ''));
+  const list = dayPlan(now, plans, dayItems);
+  const next = nextStep(list, plans, hour);
 
   const regOpen = state.exams.filter((e) => !e.registered && e.regStart && e.regStart <= now && e.regEnd >= now);
   const week = Array.from({ length: 7 }, (_, i) => addDays(now, i)).map((d) => ({ d, h: planner.hoursOn(d, plans) }));
@@ -50,20 +103,14 @@ views.today = () => {
   return `<div class="head"><div><h1>${greet}${s.name ? ', ' + esc(s.name) : ''}</h1><p>${fmtDate(now, { weekday: 'long', day: 'numeric', month: 'long' })}</p></div>
     <div class="actions">${status ? `<span class="chip ${status.cls}">${status.icon} ${status.label}</span>` : ''}${streak ? `<span class="chip">🔥 ${streak} ${streak === 1 ? 'Tag' : 'Tage'} in Folge</span>` : ''}</div></div>
   ${empty ? `<section class="card mb"><h2>Los geht's</h2><p class="muted">Noch ist alles leer. Lege deinen ersten Kurs an.</p>
-    <div class="actions">${MY_PLAN.length ? `<button class="primary" data-act="load-curriculum">Meinen Studienplan laden</button>` : ''}<button data-act="add-course">Kurs selbst anlegen</button></div></section>` : ''}
+    <div class="actions">${MY_PLAN.length ? `<button class="primary" data-act="load-curriculum">Meinen Studienplan laden</button>` : ''}<button data-act="add-course">Kurs selbst anlegen</button></div></section>` : weekStrip(now)}
   ${regOpen.map((e) => `<section class="card mb"><div class="row"><span class="grow"><span class="chip warn">! Anmeldung offen</span><br><b>${esc(e.title)}</b> ${esc(course(e.courseId)?.name || '')}<br><span class="small muted">bis ${fmtDate(e.regEnd)} (${relDays(e.regEnd)}), in u:space anmelden</span></span><button data-act="registered" data-id="${esc(e.id)}">Angemeldet ✓</button></div></section>`).join('')}
   <div class="split"><div class="stack">
-    ${(() => { const due = [...new Set(state.cards.map((c) => c.courseId))].filter(course).map((id) => ({ id, t: cards.today(id) })).filter((x) => x.t.due.length + x.t.fresh.length); return due.length ? `<section class="card"><h2>Karten für heute</h2>${due.map((x) => `<div class="row" style="${colorVar(course(x.id).color)}"><span class="bar-v"></span><span class="grow"><b>${esc(course(x.id).name)}</b><br><span class="small muted">${x.t.due.length + x.t.fresh.length} Karten</span></span><button class="primary" data-act="study" data-id="${esc(x.id)}">Lernen</button></div>`).join('')}</section>` : ''; })()}
-    <section class="card"><h2>Heute lernen</h2>
+    ${empty ? '' : `<section class="card tip"><span aria-hidden="true">✨</span><div class="grow"><b>Dein nächster Schritt</b><p>${esc(next.text)}</p></div>${next.action}</section>`}
+    <section class="card"><h2 class="serif">Dein Tag</h2>
       ${work.on(now) ? `<p class="chip warn">${esc(work.on(now).label)}: ${work.describe(work.on(now))}</p>` : ''}
-      ${plans.filter((p) => p.quotaToday > 0 || p.loggedToday > 0).map((p) => {
-        const c = course(p.exam.courseId);
-        const doneToday = p.openToday === 0;
-        return `<div class="row" style="${colorVar(c?.color)}"><span class="bar-v"></span><span class="grow"><b>${esc(c?.name || p.exam.title)}</b><br>
-          <span class="small muted">${doneToday ? 'Tagesziel erreicht' : `${fmtNum(p.openToday)} ${esc(p.exam.unitLabel || 'Seiten')} offen`} · Prüfung ${relDays(p.exam.date)}</span></span>
-          <span class="actions"><input type="checkbox" class="switch big" data-goal="${esc(p.exam.id)}"${doneToday ? ' checked disabled' : ''} aria-label="Tagesziel erledigt">
-          <button data-act="log-custom" data-id="${esc(p.exam.id)}" aria-label="Andere Menge eintragen">+</button></span></div>`;
-      }).join('') || `<p class="empty">${planner.isRest(now) && plans.length ? 'Heute ist nichts eingeplant.' : 'Kein Pensum. Lege eine Prüfung mit Stoffmenge an, dann verteilt die App den Stoff auf die Tage.'}</p>`}
+      ${list.length ? `<ol class="timeline">${list.map((x) => `<li class="${x.done ? 'done' : ''}" style="${colorVar(x.color)}"><span class="when">${esc(x.time)}</span><span class="pill" aria-hidden="true">${x.icon}</span>
+        <span class="what"><b>${esc(x.title)}</b><small>${esc(x.sub)}</small></span><span class="do">${x.action}</span></li>`).join('')}</ol>` : '<p class="empty">Heute ist nichts eingeplant.</p>'}
     </section>
     <section class="card"><h2>Nächste 7 Tage (Lernstunden)</h2>
       <div class="week">${week.map((w) => `<div title="${fmtDate(w.d)}: ${fmtNum(w.h)} h"><div class="col"><span class="small">${w.h ? fmtNum(w.h) : ''}</span><i style="height:${(w.h / maxH) * 90}px"></i></div><span class="small muted">${WEEKDAYS[weekday(w.d)]}</span></div>`).join('')}</div>
@@ -71,9 +118,6 @@ views.today = () => {
   </div><div class="stack">
     ${fun.streakCard()}
     <section class="card"><div class="hero">${ring(passedEcts() / total, 'Studienfortschritt')}<div><h2>Studienfortschritt</h2><span class="muted">${fmtNum(passedEcts())} von ${total} ECTS</span></div></div></section>
-    <section class="card"><h2>Termine heute</h2>
-      ${dayItems.map((i) => `<div class="row" style="${colorVar(i.color ?? 4)}"><span class="bar-v"></span><span class="grow">${esc(i.title)}<br><span class="small muted">${esc([i.start && `${i.start}${i.end ? '–' + i.end : ''}`, i.location].filter(Boolean).join(' · ') || 'ganztägig')}</span></span></div>`).join('') || '<p class="empty">Nichts eingetragen.</p>'}
-    </section>
     <section class="card"><h2>Als Nächstes</h2>
       ${deadlines().slice(0, 5).map((d) => `<div class="row" style="${colorVar(d.c?.color)}"><span class="bar-v"></span><span class="grow"><b>${d.what}</b><br><span class="small muted">${esc(d.name)}</span></span><span class="chip">${relDays(d.date)}</span></div>`).join('') || '<p class="empty">Keine Fristen.</p>'}
     </section>

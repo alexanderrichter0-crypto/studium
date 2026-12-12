@@ -36,6 +36,8 @@ const study = {
     this.forget();
     const card = this.card();
     s.options = card?.options ? this.shuffle(card.options) : null;
+    // bei mehr als zwei Antworten erst selbst überlegen (aktives Erinnern), dann auswählen
+    s.shown = !s.options || s.options.length <= 2;
     this.draw();
   },
   draw() {
@@ -56,14 +58,14 @@ const study = {
         <p class="small muted">${esc(card.topic || course(s.courseId).name)}${cards.isNew(card) ? ' · neu' : ''}${s.practice ? ' · Übung' : ''}</p>
         <div class="front">${cards.html(card.front, isCloze && !s.flipped ? 'hide' : '')}</div>
         ${card.frontImg ? `<img class="card-img" data-img="${esc(card.frontImg)}" alt="Bild zur Frage">` : ''}
-        ${options ? `<div class="options">${options}</div>` : ''}
+        ${!options ? '' : s.shown || s.flipped ? `<div class="options">${options}</div>` : '<p class="small muted think">Erst im Kopf beantworten, dann die Antworten ansehen.</p>'}
         ${s.flipped && (card.back || card.backImg) ? `<hr><div class="back">${cards.html(card.back)}</div>${card.backImg ? `<img class="card-img" data-img="${esc(card.backImg)}" alt="Bild zur Antwort">` : ''}` : ''}
         ${s.mine ? `<div class="mine"><span class="small muted">Dein Versuch</span><img class="card-img" src="${s.mine}" alt="Deine Zeichnung"></div>` : ''}
       </article></div>
       <footer>${s.flipped ? '' : `<button class="scratch" data-s="sketch">✍️ ${s.mine ? 'Neu rechnen' : 'Selbst rechnen oder zeichnen'}</button>`}${s.flipped ? `<div class="grades">${GRADES.map(([g, l]) => {
     const days = srs.interval(card, g, today(), cards.examDate(s.courseId));
     return `<button class="g${g}${s.suggest === g ? ' suggest' : ''}" data-grade="${g}"><b>${l}</b><small>${s.practice ? g : days ? `${days} T` : 'gleich'}</small></button>`;
-  }).join('')}</div>` : `<button class="primary flip" data-s="flip">${s.options ? 'Antwort prüfen' : 'Umdrehen'}</button>`}</footer>`;
+  }).join('')}</div>` : `<button class="primary flip" data-s="flip">${!s.options ? 'Umdrehen' : s.shown ? 'Antwort prüfen' : 'Antworten zeigen'}</button>`}</footer>`;
     this.swipe($('.flash', el));
     pics.paint(el);
   },
@@ -83,6 +85,7 @@ const study = {
   flip() {
     const s = this.s;
     if (!s || s.flipped) return;
+    if (!s.shown) { s.shown = true; return this.draw(); }
     s.flipped = true;
     s.suggest = 0;
     if (s.options) s.suggest = s.options.every((o, i) => o.ok === s.picked.has(i)) ? 3 : 1;
@@ -90,7 +93,7 @@ const study = {
   },
   pick(i) {
     const s = this.s;
-    if (!s?.options || s.flipped || !s.options[i]) return;
+    if (!s?.options || !s.shown || s.flipped || !s.options[i]) return;
     s.picked[s.picked.has(i) ? 'delete' : 'add'](i);
     this.draw();
   },
@@ -169,7 +172,7 @@ const study = {
       if (x0 === null) return;
       const moved = Math.hypot(e.clientX - x0, e.clientY - y0);
       x0 = null;
-      if (!this.s.flipped) { if (moved < 8 && !this.s.options) this.flip(); return; }
+      if (!this.s.flipped) { if (moved < 8 && (!this.s.options || !this.s.shown)) this.flip(); return; }
       if (Math.abs(dx) > 90) return this.grade(dx > 0 ? 3 : 1);
       el.style.transform = '';
       el.dataset.swipe = '';
