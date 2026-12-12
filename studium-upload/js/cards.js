@@ -254,7 +254,7 @@ E: warum`;
           <p class="small muted">${t.due.length} zum Wiederholen · ${t.fresh.length} neue · ${list.length} insgesamt${exam ? ` · Prüfung ${relDays(exam)}` : ''}</p>
           <div class="progress"><i style="width:${this.mastery(list) * 100}%"></i></div><p class="small muted">${Math.round(this.mastery(list) * 100)} % sitzen</p></div>
         <div class="actions">${extra.button(courseId)}<div class="actions">${n ? `<button class="primary big" data-act="study" data-id="${esc(courseId)}">Lernen</button>` : ''}
-          <button data-act="practice" data-id="${esc(courseId)}">Alle üben</button>${list.some((c) => c.reps) ? `<button data-act="card-reset" data-id="${esc(courseId)}">Zurücksetzen</button>` : ''}${hard ? `<button data-act="hard" data-id="${esc(courseId)}">Schwierige (${hard})</button>` : ''}</div></section>` : ''}
+          <button data-act="practice" data-id="${esc(courseId)}">Alle üben</button>${list.length ? `<button data-act="card-reset" data-id="${esc(courseId)}">Zurücksetzen</button><button data-act="card-remove" data-id="${esc(courseId)}">Karten löschen</button>` : ''}${hard ? `<button data-act="hard" data-id="${esc(courseId)}">Schwierige (${hard})</button>` : ''}</div></section>` : ''}
       <section class="card"><div class="actions" style="margin-bottom:12px">${extra.button(courseId)}<button class="primary" data-act="card-import" data-id="${esc(courseId)}">✨ Mit KI</button><button data-act="card-add" data-id="${esc(courseId)}">+ Selbst schreiben</button></div>
         ${list.length ? `<input type="search" data-card-search placeholder="Karten durchsuchen" aria-label="Karten durchsuchen" value="${esc(cardsUi.search)}"><div id="card-list">${this.rows(courseId)}</div>`
     : '<p class="empty">Noch keine Karten. Lass sie dir von einer KI aus deinem Skript erstellen oder schreib sie selbst.</p>'}</section>`;
@@ -272,7 +272,7 @@ E: warum`;
 views.cards = () => {
   const ids = [...new Set([...state.cards.map((c) => c.courseId), ...currentCourses().map((c) => c.id)])].filter(course);
   return `<div class="head"><div><h1>Lernkarten</h1><p>Jeden Tag ein bisschen schlägt eine Nacht durchlernen</p></div>
-    <div class="actions"><button class="primary" data-act="evening">Abendrunde</button>${state.cards.some((c) => c.reps) ? `<button data-act="card-reset">Alles zurücksetzen</button>` : ''}</div></div>
+    <div class="actions"><button class="primary" data-act="evening">Abendrunde</button>${state.cards.length ? `<button data-act="card-reset">Alles zurücksetzen</button>` : ''}</div></div>
     <div class="grid decks">${ids.map((id) => {
       const c = course(id);
       const t = cards.today(id);
@@ -303,4 +303,29 @@ cards.reset = (courseId) => {
   if (!courseId) state.logs = state.logs.filter((l) => l.examId !== 'cards');
   store.save();
   toast('Zurückgesetzt. Alle Karten sind wieder neu.');
+};
+
+/* Karten kapitelweise löschen, z. B. Testkarten */
+cards.remove = (courseId) => {
+  const topics = new Map();
+  for (const c of cards.of(courseId)) topics.set(c.topic || '', (topics.get(c.topic || '') || 0) + 1);
+  if (!topics.size) return toast('Keine Karten da');
+  const list = [...topics];
+  openForm({
+    title: 'Karten löschen',
+    hint: 'Hak an, was weg soll. Einzelne Karten löschst du, indem du sie in der Liste antippst.',
+    fields: list.map(([topic, n], i) => ({ key: `t${i}`, label: `${topic || 'Ohne Kapitel'} (${n})`, type: 'checkbox', wide: true })),
+    saveLabel: 'Löschen',
+    onSave: (d) => {
+      const chosen = new Set(list.filter((_, i) => d[`t${i}`]).map(([topic]) => topic));
+      const gone = cards.of(courseId).filter((c) => chosen.has(c.topic || ''));
+      if (!gone.length) { toast('Nichts angehakt'); return false; }
+      if (!confirm(`${gone.length} Karten endgültig löschen?`)) return false;
+      for (const c of gone) { pics.remove(c.frontImg); pics.remove(c.backImg); }
+      const ids = new Set(gone.map((c) => c.id));
+      state.cards = state.cards.filter((c) => !ids.has(c.id));
+      store.save();
+      toast(`${gone.length} Karten gelöscht`);
+    },
+  });
 };

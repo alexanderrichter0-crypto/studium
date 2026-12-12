@@ -125,3 +125,41 @@ a.course.folder .body { inset: auto 0 0 0; min-height: 96px; }
 .phases li small { color: var(--muted); }
 .phases li.past { border-color: color-mix(in srgb, var(--cc) 45%, var(--surface-2)); }
 .phases li.now { border-color: var(--cc); font-weight: 700; }
+
+/* Studium: ECTS-Übersicht und Semesterkarten */
+.ects { display: grid; grid-template-columns: 1fr auto; gap: 14px 20px; align-items: end; border: 1.5px solid var(--text); border-radius: 18px; padding: clamp(18px, 4vw, 32px); background: var(--surface); box-shadow: 6px 6px 0 var(--pop); }
+.ects small { text-transform: uppercase; letter-spacing: .1em; font-size: .72rem; }
+.ects p { margin: 0; display: flex; align-items: baseline; gap: 10px; }
+.ects-main b { font-size: clamp(4.5rem, 15vw, 9rem); font-weight: 400; letter-spacing: -.07em; line-height: .95; }
+.ects-side { text-align: right; display: grid; }
+.ects-side b { font-size: 2.4rem; font-weight: 400; letter-spacing: -.05em; }
+.ects-side span { color: var(--muted); font-size: .85rem; }
+.ects-bar { grid-column: 1 / -1; display: flex; gap: 2px; height: 22px; border-radius: 6px; overflow: hidden; }
+.ects-bar .done, .ects-key .done::before { background: var(--text); }
+.ects-bar .run, .ects-key .run::before { background: var(--pop); }
+.ects-bar .rest, .ects-key .rest::before { background: color-mix(in srgb, var(--text) 10%, var(--surface)); }
+.ects-bar .rest { flex: 1; }
+.ects-key { grid-column: 1 / -1; list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: .9rem; }
+.ects-key li::before { content: ''; display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 7px; }
+.ects-key li:last-child::before { display: none; }
+
+.board { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 16px; overflow: visible; align-items: start; }
+.board .sem { padding: 0 0 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+.board .sem.current { outline: 0; border: 1.5px solid var(--text); box-shadow: 6px 6px 0 var(--pop); }
+.sem header { height: 130px; display: flex; align-items: flex-end; justify-content: space-between; padding: 0 16px; background: var(--surface-2) center 35% / cover; }
+.sem header b { font-size: 5rem; font-weight: 400; letter-spacing: -.07em; line-height: .85; color: #0d1320; background: var(--surface); padding: 6px 12px 0; border-radius: 14px 14px 0 0; }
+.sem header em { align-self: flex-start; margin-top: 12px; font-style: normal; font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; background: var(--pop); color: #0d1320; padding: 3px 10px; border-radius: 99px; }
+.sem-info { padding: 10px 16px 8px; display: grid; gap: 4px; }
+.sem-info h3 { margin: 0; text-transform: uppercase; font-weight: 500; letter-spacing: -.02em; }
+.sem-info span { font-size: .8rem; color: var(--muted); }
+.sem-info i { height: 4px; background: var(--surface-2); border-radius: 4px; overflow: hidden; }
+.sem-info u { display: block; height: 100%; background: var(--text); }
+.board .module { display: flex; align-items: center; gap: 12px; margin: 0; padding: 9px 16px; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; font-weight: 500; }
+.board .module .grow { flex: 1; min-width: 0; }
+.board .module .grow span { display: block; font-weight: 400; font-size: .78rem; color: var(--muted); }
+.board .module .grow .pre { color: var(--warn); }
+.board .module .thumb { width: 42px; height: 42px; border-radius: 10px; }
+.board .module.passed .thumb { filter: grayscale(.85); opacity: .65; }
+.board .module.running .thumb { outline: 2px solid var(--pop); outline-offset: 1px; }
+.board .sem .empty { padding: 0 16px; }
+.board .sem.over { outline: 2px dashed var(--accent); outline-offset: -2px; }

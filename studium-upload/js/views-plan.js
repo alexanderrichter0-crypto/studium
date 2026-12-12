@@ -43,18 +43,34 @@ views.studies = () => {
   const planned = state.courses.reduce((s, c) => s + num(c.ects), 0);
   const cur = currentSemester();
 
-  return `<div class="head"><div><h1>Studienplaner</h1><p>Module per Ziehen oder über „Bearbeiten“ in ein anderes Semester schieben</p></div>
+  const sum = (list) => list.reduce((s, c) => s + num(c.ects), 0);
+  const passed = passedEcts();
+  const running = sum(state.courses.filter((c) => c.status === 'laeuft'));
+  const open = Math.max(0, total - passed - running);
+  const pct = (v) => Math.min(100, (v / total) * 100);
+
+  return `<div class="head"><div><h1>Studium</h1><p>Module per Ziehen oder über Antippen in ein anderes Semester schieben</p></div>
     <div class="actions">${MY_PLAN.length ? `<button data-act="load-curriculum">Meinen Studienplan laden</button>` : ''}<button class="primary" data-act="add-course">+ Modul</button></div></div>
-  <div class="stats">
-    <div class="card stat"><b>${fmtNum(passedEcts())} / ${total}</b><span>ECTS bestanden</span><div class="progress"><i style="width:${Math.min(100, passedEcts() / total * 100)}%"></i></div></div>
-    <div class="card stat"><b>${fmtNum(planned)}</b><span>ECTS im Plan</span></div></div>
+  <section class="ects mb">
+    <div class="ects-main"><small>ECTS bestanden</small><p><b>${fmtNum(passed)}</b><span>von ${total}</span></p></div>
+    <div class="ects-side"><b>${Math.round(pct(passed))} %</b><span>geschafft · noch ${fmtNum(Math.max(0, total - passed))} ECTS</span></div>
+    <div class="ects-bar" role="img" aria-label="${fmtNum(passed)} bestanden, ${fmtNum(running)} laufen, ${fmtNum(open)} offen">
+      <i class="done" style="width:${pct(passed)}%"></i><i class="run" style="width:${Math.min(pct(running), 100 - pct(passed))}%"></i><i class="rest"></i></div>
+    <ul class="ects-key"><li class="done">bestanden <b>${fmtNum(passed)}</b></li><li class="run">läuft gerade <b>${fmtNum(running)}</b></li><li class="rest">offen <b>${fmtNum(open)}</b></li><li>im Plan <b>${fmtNum(planned)}</b></li></ul>
+  </section>
   <div class="board">${Array.from({ length: semesterCount() + 1 }, (_, i) => i + 1).map((n) => {
     const list = state.courses.filter((c) => num(c.semester, 1) === n);
-    return `<div class="sem${n === cur ? ' current' : ''}" data-sem="${n}"><h3>${n}. Semester</h3><span class="small muted">${termInfo(n)} · ${fmtNum(list.reduce((s, c) => s + num(c.ects), 0))} ECTS</span>
+    const done = list.length && list.every((c) => c.status === 'bestanden');
+    // jedes Semester bekommt das Bild eines anderen seiner Kurse, damit sich wenig wiederholt
+    const art = list.length ? artUrl(list[(n - 1) % list.length].id) : '';
+    const share = list.length ? (sum(list.filter((c) => c.status === 'bestanden')) / (sum(list) || 1)) * 100 : 0;
+    return `<div class="sem${n === cur ? ' current' : ''}${done ? ' complete' : ''}" data-sem="${n}">
+      <header${art ? ` style="background-image:url('${art}')"` : ''}><b>${n}</b>${n === cur ? '<em>jetzt</em>' : done ? '<em>✓ fertig</em>' : ''}</header>
+      <div class="sem-info"><h3>${n}. Semester</h3><span>${termInfo(n)} · ${fmtNum(sum(list))} ECTS</span><i><u style="width:${share}%"></u></i></div>
       ${list.map((c) => {
         const pre = prerequisiteMissing(c);
-        return `<button class="module" draggable="true" data-act="edit-course" data-id="${esc(c.id)}" style="${colorVar(c.color)}">${c.status === 'bestanden' ? '✓ ' : c.status === 'laeuft' ? '● ' : ''}${esc(c.name)}<span>${fmtNum(num(c.ects))} ECTS${c.module ? ' · ' + esc(c.module) : ''}${c.grade ? ' · Note ' + esc(c.grade) : ''}</span>${pre ? `<span style="color:var(--warn)">! erst ${esc(pre.name)}</span>` : ''}</button>`;
-      }).join('')}</div>`;
+        return `<button class="module ${c.status === 'bestanden' ? 'passed' : c.status === 'laeuft' ? 'running' : ''}" draggable="true" data-act="edit-course" data-id="${esc(c.id)}" style="${colorVar(c.color)}">${thumb(c.id)}<span class="grow">${esc(c.name)}<span>${fmtNum(num(c.ects))} ECTS${c.status === 'bestanden' ? ' · ✓ bestanden' : c.status === 'laeuft' ? ' · läuft' : ''}${c.grade ? ' · Note ' + esc(c.grade) : ''}</span>${pre ? `<span class="pre">! erst ${esc(pre.name)}</span>` : ''}</span></button>`;
+      }).join('') || '<p class="empty">Noch frei. Zieh ein Modul hierher.</p>'}</div>`;
   }).join('')}</div>
   ${fun.badges()}
   <p class="small muted">Verbindlich ist der Studienplan im <a href="https://mtbl.univie.ac.at/storage/media/mtbl02/2025_2026/2025_2026_219.pdf" target="_blank" rel="noopener">Mitteilungsblatt</a>.</p>`;
