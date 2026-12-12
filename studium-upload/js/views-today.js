@@ -40,25 +40,25 @@ function weekStrip(now) {
 function dayPlan(now, plans, dayItems) {
   const out = [];
   for (const e of state.events.filter((x) => x.prompt && x.date === now)) {
-    out.push({ kind: 'podcast', icon: '🎧', color: 4, time: 'früh', title: e.title.replace(/^🎧 /, ''), sub: 'Beim Gassigehen, abends noch einmal',
+    out.push({ kind: 'podcast', icon: 'M4 15v-3a8 8 0 0 1 16 0v3M4 14h3v6H4zM17 14h3v6h-3z', color: 4, time: 'früh', title: e.title.replace(/^🎧 /, ''), sub: 'Beim Gassigehen, abends noch einmal',
       action: `<button data-act="goto-podcast" data-id="${esc(e.id)}">Öffnen</button>` });
   }
   for (const p of plans.filter((x) => x.quotaToday > 0 || x.loggedToday > 0)) {
     const c = course(p.exam.courseId);
     const done = p.openToday === 0;
     const unit = p.exam.unitLabel || 'Seiten';
-    out.push({ kind: 'learn', icon: '📖', color: c?.color, done, time: 'lernen', title: c?.name || p.exam.title,
+    out.push({ kind: 'learn', icon: 'M12 6c-2-2-5-2-8-1v13c3-1 6-1 8 1 2-2 5-2 8-1V5c-3-1-6-1-8 1zm0 0v13', color: c?.color, done, time: 'lernen', title: c?.name || p.exam.title,
       sub: `${done ? 'Tagesziel erreicht' : `${fmtNum(p.openToday)} ${unit} offen`} · Prüfung ${relDays(p.exam.date)}`,
       action: `<button data-act="log-custom" data-id="${esc(p.exam.id)}" aria-label="Andere Menge eintragen">+</button><input type="checkbox" class="switch big" data-goal="${esc(p.exam.id)}"${done ? ' checked disabled' : ''} aria-label="Tagesziel erledigt">` });
   }
   for (const id of [...new Set(state.cards.map((c) => c.courseId))].filter(course)) {
     const t = cards.today(id);
     const n = t.due.length + t.fresh.length;
-    if (n) out.push({ kind: 'cards', icon: '🃏', color: course(id).color, time: 'Karten', title: course(id).name, sub: `${n} ${n === 1 ? 'Karte' : 'Karten'} · ${t.due.length} wiederholen, ${t.fresh.length} neu`,
+    if (n) out.push({ kind: 'cards', icon: 'M7 7h13v13H7zM4 17V4h13', color: course(id).color, time: 'Karten', title: course(id).name, sub: `${n} ${n === 1 ? 'Karte' : 'Karten'} · ${t.due.length} wiederholen, ${t.fresh.length} neu`,
       action: `<button class="primary" data-act="study" data-id="${esc(id)}">Lernen</button>` });
   }
   for (const i of dayItems) {
-    out.push({ kind: 'event', icon: i.cat === 'pruefung' ? '🎯' : '📅', color: i.color ?? 4, time: i.start || 'Tag', title: i.title,
+    out.push({ kind: 'event', icon: i.cat === 'pruefung' ? 'M9 11l3 3 8-8M20 12v7H4V5h11' : 'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5', color: i.color ?? 4, time: i.start || 'Tag', title: i.title,
       sub: [i.start && `${i.start}${i.end ? '–' + i.end : ''}`, i.location].filter(Boolean).join(' · ') || 'ganztägig', action: '' });
   }
   return out;
@@ -106,10 +106,10 @@ views.today = () => {
     <div class="actions">${MY_PLAN.length ? `<button class="primary" data-act="load-curriculum">Meinen Studienplan laden</button>` : ''}<button data-act="add-course">Kurs selbst anlegen</button></div></section>` : weekStrip(now)}
   ${regOpen.map((e) => `<section class="card mb"><div class="row"><span class="grow"><span class="chip warn">! Anmeldung offen</span><br><b>${esc(e.title)}</b> ${esc(course(e.courseId)?.name || '')}<br><span class="small muted">bis ${fmtDate(e.regEnd)} (${relDays(e.regEnd)}), in u:space anmelden</span></span><button data-act="registered" data-id="${esc(e.id)}">Angemeldet ✓</button></div></section>`).join('')}
   <div class="split"><div class="stack">
-    ${empty ? '' : `<section class="card tip"><span aria-hidden="true">✨</span><div class="grow"><b>Dein nächster Schritt</b><p>${esc(next.text)}</p></div>${next.action}</section>`}
-    <section class="card"><h2 class="serif">Dein Tag</h2>
+    ${empty ? '' : `<section class="card tip"><div class="grow"><b>Dein nächster Schritt</b><p>${esc(next.text)}</p></div>${next.action}</section>`}
+    <section class="card"><h2 class="day-head">Dein Tag</h2>
       ${work.on(now) ? `<p class="chip warn">${esc(work.on(now).label)}: ${work.describe(work.on(now))}</p>` : ''}
-      ${list.length ? `<ol class="timeline">${list.map((x) => `<li class="${x.done ? 'done' : ''}" style="${colorVar(x.color)}"><span class="when">${esc(x.time)}</span><span class="pill" aria-hidden="true">${x.icon}</span>
+      ${list.length ? `<ol class="timeline">${list.map((x) => `<li class="${x.done ? 'done' : ''}" style="${colorVar(x.color)}"><span class="when">${esc(x.time)}</span><span class="pill" aria-hidden="true">${icon(x.icon)}</span>
         <span class="what"><b>${esc(x.title)}</b><small>${esc(x.sub)}</small></span><span class="do">${x.action}</span></li>`).join('')}</ol>` : '<p class="empty">Heute ist nichts eingeplant.</p>'}
     </section>
     <section class="card"><h2>Nächste 7 Tage (Lernstunden)</h2>

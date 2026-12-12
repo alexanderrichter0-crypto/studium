@@ -21,7 +21,7 @@ function render() {
   document.body.classList.toggle('locked', !cloud.on());
   if (!cloud.on()) return cloud.gate();
   const { page, id } = route();
-  $('#nav').innerHTML = `<div class="brand">🎓 Studium</div>${PAGES.map(([p, label, d]) => `<a href="#${p}"${p === page ? ' aria-current="page"' : ''}>${icon(d)}<span>${label}</span></a>`).join('')}
+  $('#nav').innerHTML = `<div class="brand">studium</div>${PAGES.map(([p, label, d]) => `<a href="#${p}"${p === page ? ' aria-current="page"' : ''}>${icon(d)}<span>${label}</span></a>`).join('')}
     <a href="#" class="settings" data-act="settings" aria-label="Einstellungen">${icon('M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4')}<span>Einstellungen</span></a>`;
   const board = $('.board');
   const scroll = board?.scrollLeft;

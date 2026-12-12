@@ -27,19 +27,9 @@ nav a[aria-current="page"] { background: var(--surface-2); color: var(--accent);
 dialog { border: 0; box-shadow: 0 30px 80px rgb(0 0 0 / .25); }
 main { margin-inline: 210px auto; width: calc(100% - 210px); }
 
-.banner {
   position: relative; min-height: 250px; padding: 28px; border-radius: 28px; overflow: hidden;
   background: #35655a center / cover no-repeat; color: #fff; align-items: flex-end; isolation: isolate;
 }
-.banner::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgb(8 20 24 / .62), rgb(8 20 24 / .15) 60%, rgb(8 20 24 / .1)), linear-gradient(0deg, rgb(8 20 24 / .5), transparent 65%); }
-.banner h1 { font-size: clamp(1.9rem, 4.5vw, 2.8rem); letter-spacing: -.03em; line-height: 1.1; text-shadow: 0 1px 12px rgb(0 0 0 / .25); }
-.banner p { color: rgb(255 255 255 / .92); }
-.banner a { color: #fff; }
-.banner h1 .dot { border: 2px solid #fff; width: 14px; height: 14px; }
-.banner .actions button, .banner .actions .btn, .banner .actions .chip, .banner .actions select { background: var(--glass); color: var(--text); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
-.banner .actions .primary { background: var(--accent); color: var(--accent-ink); }
-.banner .actions .chip.good { color: var(--good); } .banner .actions .chip.warn { color: var(--warn); } .banner .actions .chip.bad { color: var(--bad); }
-.banner .cover-btn { position: absolute; top: 14px; right: 14px; min-height: 34px; padding: 4px 14px; font-size: .8rem; background: rgb(0 0 0 / .32); color: #fff; backdrop-filter: blur(10px); }
 
 a.course { padding: 0; overflow: hidden; transition: transform .15s; }
 a.course:hover { transform: translateY(-3px); }
@@ -51,12 +41,10 @@ a.course .body { padding: 16px 20px 20px; }
 
 @media (max-width: 760px) {
   main { margin: 0; width: 100%; padding-top: calc(10px + env(safe-area-inset-top)); padding-inline: 12px; }
-  .banner { min-height: 230px; padding: 18px; border-radius: 24px; margin-bottom: 14px; }
   .card { padding: 18px; }
 }
 
 /* ---- Kalender ---- */
-.banner.slim { min-height: 170px; }
 .cal-layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 16px; align-items: start; }
 .cal-main { padding: 18px; }
 .cal-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
@@ -109,7 +97,7 @@ a.course .body { padding: 16px 20px 20px; }
   .cal-layout { grid-template-columns: minmax(0, 1fr); }
   .cal-side { order: 2; }
 }
-@media (max-width: 760px) { .cal-main { padding: 12px; } .banner.slim { min-height: 190px; } }
+@media (max-width: 760px) { .cal-main { padding: 12px; } }
 @media (min-width: 1101px) { .cal-layout { grid-template-columns: 220px minmax(0, 1fr); } }
 .tg.week-view .block.timed { padding: 4px 5px; font-size: .72rem; }
 .tg.week-view .block.timed b, .tg.week-view .block.timed span { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -129,8 +117,6 @@ a.course.folder:hover .sheet { transform: translateY(-12px) rotate(-7deg); }
 a.course.folder:hover .sheet.two { transform: translateY(-16px) rotate(5deg); }
 
 /* ---- Heute: Wochenleiste, Vorschlag, Tagesablauf ---- */
-.serif, .banner h1 { font-family: ui-serif, "New York", "Iowan Old Style", Georgia, serif; font-style: italic; font-weight: 600; }
-h2.serif { font-size: 1.5rem; }
 .strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
 .strip button { flex-direction: column; gap: 2px; padding: 8px 0; min-height: 68px; border-radius: 20px; background: var(--surface); box-shadow: var(--shadow); }
 .strip small { color: var(--muted); font-size: .72rem; }
@@ -166,3 +152,71 @@ h2.serif { font-size: 1.5rem; }
   .timeline .pill { width: 38px; height: 46px; }
 }
 .think { padding: 18px 0; white-space: normal; }
+
+/* ---- Redaktioneller Stil: große Schrift, Papierweiß, feine Linien, ein Signalrot ---- */
+:root {
+  --bg: #f2f2f0; --surface: #fbfbfa; --surface-2: #e9e9e6; --line: #d6d6d2;
+  --text: #0d1320; --muted: #63666d; --accent: #0d1320; --accent-ink: #f6f6f4;
+  --pop: #ff4a17; --radius: 14px; --shadow: none; --glass: rgb(250 250 249 / .72);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e0f11; --surface: #16181b; --surface-2: #222429; --line: #303339;
+    --text: #efefec; --muted: #9ea1a8; --accent: #efefec; --accent-ink: #0e0f11;
+    --glass: rgb(22 24 27 / .72);
+  }
+}
+body { font-family: "Manrope", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", sans-serif; }
+h1, h2, h3 { font-weight: 500; }
+h2 { letter-spacing: -.02em; }
+.card { border: 1px solid var(--line); }
+button, .btn { border: 1px solid var(--line); background: transparent; }
+.primary, .primary:hover { background: var(--accent); border-color: var(--accent); }
+nav { background: var(--bg); border-color: var(--line); backdrop-filter: none; -webkit-backdrop-filter: none; }
+nav .brand { font-size: 1.5rem; font-weight: 600; letter-spacing: -.05em; }
+nav .brand::after { content: ""; display: inline-block; width: 9px; height: 9px; margin-left: 3px; background: var(--pop); }
+nav a { border-radius: 0; }
+nav a[aria-current="page"] { background: none; color: var(--text); box-shadow: inset 2px 0 0 var(--pop); }
+
+/* Seitenkopf: Titel groß auf Papier, darunter das Bild als breiter Streifen */
+.banner { align-items: flex-end; margin-bottom: 18px; }
+.banner > div:not(.art) { position: relative; z-index: 1; }
+.banner h1 { font-size: clamp(2.5rem, 7.5vw, 5.4rem); font-weight: 400; line-height: .98; letter-spacing: -.045em; text-transform: uppercase; overflow-wrap: anywhere; }
+.banner h1 .dot { width: .28em; height: .28em; border-radius: 0; }
+.banner p { font-size: .95rem; }
+.art { position: relative; flex: 0 0 100%; height: clamp(160px, 27vw, 330px); border-radius: var(--radius); overflow: hidden; background-position: center; background-size: cover; background-repeat: no-repeat;
+  background-image: var(--img), radial-gradient(60% 90% at 8% 70%, var(--a, #d9879a), transparent 70%), radial-gradient(45% 80% at 92% 25%, var(--b, #ffb38a), transparent 70%), linear-gradient(var(--c, #efcbd6), var(--c, #efcbd6)); }
+.art-courses { --a: #9fb6d8; --b: #c9c2ea; --c: #dfe5ee; }
+.art-exams { --a: #ff8a5c; --b: #ffc79a; --c: #f6ddcf; }
+.art-cards { --a: #a9c79b; --b: #e2d98c; --c: #e6ead9; }
+.art-podcast { --a: #a996d6; --b: #e7a9c6; --c: #e3daee; }
+.art-calendar { --a: #86b9b4; --b: #b6d4e8; --c: #dbe9e8; }
+.art-semester { --a: #d6b37f; --b: #e9d3b0; --c: #eee6d8; }
+.art-studies { --a: #8fa0b8; --b: #f0a58c; --c: #e2e3e6; }
+.banner.slim .art { height: clamp(110px, 16vw, 200px); }
+.art .cover-btn { position: absolute; top: 10px; right: 10px; min-height: 32px; padding: 2px 12px; font-size: .75rem; background: var(--glass); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+
+/* Ordner und Leisten passend dazu */
+a.course.folder .cover { background-position: center; background-size: cover; }
+a.course.folder .body { box-shadow: none; border-color: var(--line); }
+.strip { gap: 0; border-block: 1px solid var(--line); }
+.strip button { border: 0; border-right: 1px solid var(--line); border-radius: 0; background: none; box-shadow: none; }
+.strip button:last-child { border-right: 0; }
+.strip b { font-size: 1.5rem; font-weight: 400; letter-spacing: -.04em; }
+.strip button.now { background: var(--pop); color: #0d1320; }
+.strip button.now i { box-shadow: 0 0 0 1px #fff; }
+.tip { background: var(--surface); border: 1.5px solid var(--text); box-shadow: 5px 5px 0 var(--pop); }
+.tip b { text-transform: uppercase; font-size: .75rem; letter-spacing: .08em; }
+.tip p { font-size: 1.25rem; line-height: 1.3; letter-spacing: -.015em; }
+h2.day-head { font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 400; text-transform: uppercase; letter-spacing: -.04em; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+.timeline .pill { background: color-mix(in srgb, var(--cc) 20%, var(--surface)); border: 1px solid color-mix(in srgb, var(--cc) 55%, transparent); }
+.timeline .pill svg { width: 20px; height: 20px; }
+.dots7 i.done { background: var(--pop); box-shadow: none; }
+
+/* Gemalte Bilder: Ordner zeigen viel vom Motiv, Glasklappe nur unten */
+.art { background-position: 75% 60%; }
+.art-courses, .art-exams, .art-cards, .art-podcast, .art-calendar, .art-semester, .art-studies, .art-today { background-color: #f2f2f0; }
+a.course.folder { height: 280px; }
+a.course.folder .cover { background-position: center top; }
+a.course.folder .body { inset: 66% 0 0 0; justify-content: center; }
+.folder .sheet { top: 58%; height: 26%; }
