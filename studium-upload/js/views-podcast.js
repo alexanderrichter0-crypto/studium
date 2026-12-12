@@ -13,9 +13,13 @@ function podcastBody(e) {
 
 function podcastList(title, list) {
   if (!list.length) return '';
-  return `<section class="card mb"><h2>${title}</h2>${list.map((e) => `<button class="pod-row" id="pod-${esc(e.id)}" data-act="pod-open" data-id="${esc(e.id)}" aria-expanded="${podcastUi.open.has(e.id)}">
-      <span class="muted small">${fmtDate(e.date, { weekday: 'short', day: 'numeric', month: 'numeric' })}</span><span class="grow">${esc(e.title)}</span></button>
-    ${podcastUi.open.has(e.id) ? podcastBody(e) : ''}`).join('')}</section>`;
+  return `<section class="card mb"><h2 class="day-head">${title}</h2>${list.map((e) => {
+    const open = podcastUi.open.has(e.id);
+    const [subject, ...rest] = e.title.replace(/^🎧 /, '').split(': ');
+    return `<button class="pod-row" id="pod-${esc(e.id)}" data-act="pod-open" data-id="${esc(e.id)}" aria-expanded="${open}">
+      ${dateBlock(e.date)}${thumb(e.course)}<span class="grow"><small>${fmtDate(e.date, { weekday: 'long' })} · ${esc(subject)}</small><b>${esc(rest.join(': ') || subject)}</b></span><span class="arrow" aria-hidden="true">${open ? '−' : '+'}</span></button>
+    ${open ? `<div class="pod-body">${podcastBody(e)}</div>` : ''}`;
+  }).join('')}</section>`;
 }
 
 views.podcast = () => {

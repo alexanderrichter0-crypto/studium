@@ -10,21 +10,24 @@ views.semester = () => {
   const slots = list.flatMap((c) => courseSlots(c).map((s) => ({ ...s, c })));
   const others = state.courses.filter((c) => num(c.semester, 1) !== n && c.status !== 'bestanden').sort((a, b) => a.semester - b.semester);
 
-  return `<div class="head"><div><h1>Semesterplaner</h1><p>${n}. Semester · ${termInfo(n)}</p></div>
+  const next = exams.find((e) => e.date >= today());
+
+  return `<div class="head"><div><h1>Semester</h1><p>${n}. Semester · ${termInfo(n)}</p></div>
     <div class="actions"><select data-semester aria-label="Semester wählen">${Array.from({ length: semesterCount() }, (_, i) => i + 1).map((i) => `<option value="${i}"${i === n ? ' selected' : ''}>${i}. Sem. · ${termInfo(i)}</option>`).join('')}</select>
     <button class="primary" data-act="add-course" data-id="${n}">+ Kurs</button></div></div>
-  <div class="stats">
-    <div class="card stat"><b>${fmtNum(ects)}</b><span>ECTS geplant (Richtwert 30)</span></div>
-    <div class="card stat"><b>${fmtNum(ects * 25)} h</b><span>Arbeitsaufwand (25 h je ECTS)</span></div>
-    <div class="card stat"><b>${fmtNum(passed)}</b><span>ECTS bestanden</span></div>
-    <div class="card stat"><b>${exams.length}</b><span>Prüfungen eingetragen</span></div></div>
+  ${next ? `<a class="countdown mb" href="#exams" style="${colorVar(course(next.courseId)?.color)}">${thumb(next.courseId, 'count-img')}<span class="count-text"><small>Nächste Prüfung</small><b>${Math.max(0, diffDays(today(), next.date))}</b><em>${diffDays(today(), next.date) === 1 ? 'Tag' : 'Tage'} bis ${esc(course(next.courseId)?.name)}</em></span></a>` : ''}
+  <div class="figures mb">
+    <p><b>${fmtNum(ects)}</b><span>ECTS geplant von 30</span></p>
+    <p><b>${fmtNum(ects * 25)}</b><span>Stunden Aufwand</span></p>
+    <p><b>${fmtNum(passed)}</b><span>ECTS bestanden</span></p>
+    <p><b>${exams.length}</b><span>Prüfungen</span></p></div>
   ${ects > 33 ? '<p class="chip warn mb">! Deutlich über 30 ECTS, plane das bewusst</p>' : ''}
   <div class="split"><div class="stack">
-    <section class="card"><h2>Kurse</h2>${list.map((c) => `<div class="row" style="${colorVar(c.color)}"><span class="bar-v"></span><span class="grow">${esc(c.name)}<br><span class="small muted">${fmtNum(num(c.ects))} ECTS · ${STATUS[c.status] || ''}</span></span><button data-act="edit-course" data-id="${esc(c.id)}">Bearbeiten</button></div>`).join('') || '<p class="empty">Noch nichts geplant.</p>'}
+    <section class="card"><h2 class="day-head">Kurse</h2>${list.map((c) => `<div class="due" style="${colorVar(c.color)}">${thumb(c.id)}<span class="grow"><b>${esc(c.name)}</b><small>${fmtNum(num(c.ects))} ECTS · ${STATUS[c.status] || ''}</small></span><button data-act="edit-course" data-id="${esc(c.id)}">Bearbeiten</button></div>`).join('') || '<p class="empty">Noch nichts geplant.</p>'}
       ${others.length ? `<select data-pull="${n}" aria-label="Kurs in dieses Semester holen"><option value="">Kurs aus anderem Semester hierher holen …</option>${others.map((c) => `<option value="${esc(c.id)}">${c.semester}. Sem.: ${esc(c.name)}</option>`).join('')}</select>` : ''}</section>
     <section class="card"><h2>Wochenplan</h2>${slots.length ? `<div class="timetable">${WEEKDAYS.slice(0, 5).map((d, i) => `<div><b>${d}</b>${slots.filter((s) => s.day === i).sort((a, b) => a.start.localeCompare(b.start)).map((s) => `<div class="slot" style="${colorVar(s.c.color)}"><b>${esc(s.start)}${s.end ? '–' + esc(s.end) : ''}</b><br>${esc(s.c.name)}</div>`).join('')}</div>`).join('')}</div>` : '<p class="empty">Trag bei den Kursen Wochentermine ein, dann entsteht hier dein Stundenplan.</p>'}</section>
   </div>
-  <section class="card"><h2>Prüfungen im Semester</h2>${exams.map((e) => `<div class="row" style="${colorVar(course(e.courseId)?.color)}"><span class="bar-v"></span><span class="grow">${esc(course(e.courseId)?.name)}<br><span class="small muted">${esc(e.title)} · ${e.date ? fmtDate(e.date) : 'ohne Termin'}</span></span>${regChip(e)}</div>`).join('') || '<p class="empty">Keine.</p>'}</section></div>`;
+  <section class="card"><h2 class="day-head small-head">Prüfungen</h2>${exams.map((e) => `<div class="due" style="${colorVar(course(e.courseId)?.color)}">${e.date ? dateBlock(e.date) : ''}<span class="grow"><b>${esc(course(e.courseId)?.name)}</b><small>${esc(e.title)}${e.date ? ' · ' + relDays(e.date) : ''}</small>${regChip(e)}</span></div>`).join('') || '<p class="empty">Keine.</p>'}</section></div>`;
 };
 
 /* Voraussetzung nicht erfüllt: weder bestanden noch in einem früheren Semester geplant */

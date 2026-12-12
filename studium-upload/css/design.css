@@ -1,0 +1,111 @@
+/* Bausteine: Kursbild, Datumsblock, Listenzeile */
+.thumb { display: block; flex: none; width: 52px; height: 52px; border-radius: 12px; background: var(--surface-2) center top / cover no-repeat; }
+.datebox { flex: none; width: 54px; display: grid; justify-items: center; line-height: 1; padding-right: 8px; border-right: 3px solid var(--cc, var(--pop)); }
+.datebox b { font-size: 1.9rem; font-weight: 400; letter-spacing: -.05em; }
+.datebox small { font-size: .68rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-top: 3px; }
+.due { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-top: 1px solid var(--line); }
+.due:first-of-type { border-top: 0; }
+.due .grow { flex: 1; min-width: 0; display: grid; justify-items: start; gap: 2px; overflow-wrap: anywhere; }
+.due small { color: var(--muted); }
+.due .count { font-size: .75rem; border: 1px solid var(--text); border-radius: 99px; padding: 3px 10px; white-space: nowrap; }
+.small-head { font-size: 1.5rem !important; }
+
+/* Ordner: Klappe wächst mit dem Text, damit der Titel immer ganz zu sehen ist */
+a.course.folder { height: 300px; }
+a.course.folder .body { inset: auto 0 0 0; min-height: 96px; }
+.folder .sheet { top: 48%; height: 30%; }
+
+/* Heute */
+.timeline .thumb.pill { width: 46px; height: 58px; border-radius: 99px; border: 2px solid var(--cc); position: relative; }
+.streak .flame { display: none; }
+.streak { align-items: baseline; }
+.streak b { font-size: 4rem; font-weight: 400; letter-spacing: -.06em; line-height: 1; display: block; }
+.streak .muted { text-transform: uppercase; letter-spacing: .06em; font-size: .72rem; }
+.dots7 { gap: 4px; }
+.dots7 i { width: 100%; height: 38px; border-radius: 4px; background: var(--surface-2); }
+.dots7 i.done { background: var(--pop); color: #0d1320; box-shadow: none; }
+.dots7 i.now { outline: 1.5px solid var(--text); outline-offset: 0; }
+
+/* Podcast */
+.pod-row { justify-content: flex-start; gap: 16px; padding: 14px 0; border-radius: 0; border: 0; border-top: 1px solid var(--line); text-align: left; }
+.pod-row:hover { background: color-mix(in srgb, var(--text) 4%, transparent); }
+.pod-row .datebox { border-color: var(--pop); }
+.pod-row .grow { flex: 1; display: grid; min-width: 0; }
+.pod-row .grow small { color: var(--muted); font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; }
+.pod-row .grow b { font-size: 1.15rem; font-weight: 500; letter-spacing: -.015em; line-height: 1.3; overflow-wrap: anywhere; }
+.pod-row .arrow { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border: 1px solid var(--line); border-radius: 50%; font-size: 1.2rem; }
+.pod-row[aria-expanded="true"] .arrow { background: var(--text); color: var(--bg); }
+.pod-body { padding: 4px 0 20px; }
+
+/* Kartenseite */
+.decks .deck { padding: 0; overflow: hidden; }
+.deck .cover-img { width: 100%; height: 150px; border-radius: 0; }
+.deck-body { padding: 18px 20px 20px; }
+.deck-count { display: flex; align-items: baseline; gap: 10px; margin: 0 0 6px; }
+.deck-count b { font-size: 4rem; font-weight: 400; letter-spacing: -.06em; line-height: 1; }
+.deck-count span { font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+
+/* Lernmodus */
+.study { background: var(--bg); }
+.study header .progress { height: 4px; border-radius: 0; }
+.study header .progress i { background: var(--pop); }
+.flash { justify-content: flex-start; text-align: left; border: 1px solid var(--line); border-radius: 18px; padding: 0 clamp(18px, 5vw, 40px) 28px; overflow: hidden; }
+.flash-art { flex: none; height: 130px; margin: 0 calc(-1 * clamp(18px, 5vw, 40px)); background: var(--surface-2) center / cover; }
+.kicker { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: .7rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+.kicker em { font-style: normal; background: var(--pop); color: #0d1320; padding: 1px 8px; border-radius: 99px; }
+.flash .front { font-size: clamp(1.35rem, 3.6vw, 1.9rem); font-weight: 500; letter-spacing: -.025em; line-height: 1.25; }
+.option { border: 1px solid var(--line); border-radius: 12px; min-height: 58px; font-size: 1.02rem; }
+.option b { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border: 1px solid var(--line); border-radius: 8px; font-weight: 600; }
+.option.picked b { background: var(--text); color: var(--bg); border-color: var(--text); }
+.option.right b { background: var(--good); color: #fff; border-color: var(--good); }
+.option.wrong b { background: var(--bad); color: #fff; border-color: var(--bad); }
+.option.right b::after, .option.wrong b::after { content: none; }
+.study .flip { border-radius: 99px; }
+.grades button { border: 1px solid var(--line); border-radius: 14px; min-height: 68px; border-bottom-width: 1px; }
+.grades b { font-size: 1.05rem; font-weight: 600; }
+.grades small { font-size: .68rem; }
+.grades .g1 { background: color-mix(in srgb, var(--bad) 16%, var(--surface)); }
+.grades .g2 { background: color-mix(in srgb, var(--warn) 18%, var(--surface)); }
+.grades .g3 { background: color-mix(in srgb, var(--good) 16%, var(--surface)); }
+.grades .g4 { background: color-mix(in srgb, var(--c0) 16%, var(--surface)); }
+.grades .suggest { outline: 2px solid var(--text); }
+@media (max-height: 700px) { .flash-art { height: 70px; } }
+
+/* Semester */
+.countdown { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border: 1.5px solid var(--text); border-radius: 18px; overflow: hidden; color: inherit; text-decoration: none; background: var(--surface); box-shadow: 6px 6px 0 var(--pop); }
+.countdown .count-img { width: 100%; height: 100%; min-height: 210px; border-radius: 0; order: 2; background-position: center; }
+.count-text { display: grid; align-content: center; padding: 20px 26px; }
+.count-text small { text-transform: uppercase; letter-spacing: .1em; font-size: .72rem; }
+.count-text b { font-size: clamp(4.5rem, 13vw, 8rem); font-weight: 400; letter-spacing: -.07em; line-height: .95; }
+.count-text em { font-style: normal; font-size: 1.15rem; line-height: 1.3; }
+.figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); border-block: 1px solid var(--line); }
+.figures p { margin: 0; padding: 16px 14px; border-left: 1px solid var(--line); display: grid; }
+.figures p:first-child { border-left: 0; }
+.figures b { font-size: 3.2rem; font-weight: 400; letter-spacing: -.06em; line-height: 1; }
+.figures span { font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+
+/* Kalender */
+.cal-side { background: none; border: 0; padding: 0; }
+.cal-main { background: var(--surface); }
+.cal-bar h2 { font-size: clamp(1.5rem, 3.4vw, 2.3rem); font-weight: 400; text-transform: uppercase; letter-spacing: -.04em; }
+.mini-grid .selected { background: var(--text); color: var(--bg); }
+.mini-grid .today { color: var(--pop); }
+.tg-head { border-radius: 0; border: 0; border-bottom: 3px solid transparent; margin: 0; min-height: 52px; }
+.tg-head b { display: block; font-size: 1.4rem; font-weight: 400; letter-spacing: -.04em; }
+.tg-head.today { background: none; color: var(--pop); border-bottom-color: var(--pop); }
+.tg-head.today b { color: var(--pop); }
+.block { border: 0; border-left: 3px solid var(--cc); border-radius: 4px; background: color-mix(in srgb, var(--cc) 14%, var(--surface)); }
+.month { gap: 0; border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+.month .dow { padding: 6px 0; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); text-transform: uppercase; font-size: .68rem; letter-spacing: .08em; }
+.month .day { border: 0; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); border-radius: 0; }
+.month .day .num { font-size: 1.05rem; }
+.month .day.today .num { color: #0d1320; background: var(--pop); text-decoration: none; align-self: flex-start; padding: 0 7px; }
+.month .day.selected { box-shadow: inset 0 0 0 2px var(--text); }
+.cal-main .day-title { text-transform: uppercase; font-weight: 400; letter-spacing: -.03em; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+
+@media (max-width: 760px) {
+  .countdown { grid-template-columns: minmax(0, 1fr); }
+  .countdown .count-img { order: 0; min-height: 130px; }
+  .pod-row { gap: 10px; }
+  .pod-row .thumb { display: none; }
+}

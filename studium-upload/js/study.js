@@ -12,7 +12,7 @@ const study = {
     if (!queue.length) return toast('Keine Karten dafür');
     this.close();
     // practice: freies Üben verändert den Wiederholungsplan nicht
-    this.s = { courseId, practice: mode !== 'plan', queue: queue.map((c) => c.id), total: queue.length, done: 0, right: 0, answered: 0, flipped: false, history: [] };
+    this.s = { courseId, practice: mode !== 'plan', queue: queue.map((c) => c.id), total: queue.length, done: 0, right: 0, answered: 0, flipped: false, history: [], again: new Set() };
     const el = document.createElement('div');
     el.className = 'study';
     el.setAttribute('role', 'dialog');
@@ -48,14 +48,15 @@ const study = {
     const isCloze = /\{\{.+?\}\}/.test(card.front);
     const options = s.options && s.options.map((o, i) => {
       const cls = s.flipped ? (o.ok ? 'right' : s.picked.has(i) ? 'wrong' : '') : s.picked.has(i) ? 'picked' : '';
-      return `<button class="option ${cls}" data-opt="${i}" aria-pressed="${s.picked.has(i)}"${s.flipped ? ' disabled' : ''}><b>${i + 1}</b><span>${cards.html(o.t)}</span></button>`;
+      return `<button class="option ${cls}" data-opt="${i}" aria-pressed="${s.picked.has(i)}"${s.flipped ? ' disabled' : ''}><b>${String.fromCharCode(65 + i)}</b><span>${cards.html(o.t)}</span></button>`;
     }).join('');
     el.innerHTML = `<header><button data-s="close" aria-label="Schließen">✕</button>
         <div class="progress"><i style="width:${(s.done / s.total) * 100}%"></i></div>
         <span class="small muted">${s.done}/${s.total}</span>
         <button data-s="undo" aria-label="Rückgängig"${s.history.length ? '' : ' disabled'}>↩</button><button data-s="edit" aria-label="Karte bearbeiten">✎</button></header>
       <div class="stage"><article class="flash${s.flipped ? ' flipped' : ''}">
-        <p class="small muted">${esc(card.topic || course(s.courseId).name)}${cards.isNew(card) ? ' · neu' : ''}${s.practice ? ' · Übung' : ''}</p>
+        <div class="flash-art" style="background-image:url('${artUrl(s.courseId)}')"></div>
+        <p class="kicker"><span>${esc(card.topic || course(s.courseId).name)}</span>${cards.isNew(card) ? '<em>neu</em>' : cards.isHard(card) ? '<em>schwierig</em>' : ''}${s.practice ? '<em>Übung</em>' : ''}</p>
         <div class="front">${cards.html(card.front, isCloze && !s.flipped ? 'hide' : '')}</div>
         ${card.frontImg ? `<img class="card-img" data-img="${esc(card.frontImg)}" alt="Bild zur Frage">` : ''}
         ${!options ? '' : s.shown || s.flipped ? `<div class="options">${options}</div>` : '<p class="small muted think">Erst im Kopf beantworten, dann die Antworten ansehen.</p>'}
@@ -64,7 +65,7 @@ const study = {
       </article></div>
       <footer>${s.flipped ? '' : `<button class="scratch" data-s="sketch">✍️ ${s.mine ? 'Neu rechnen' : 'Selbst rechnen oder zeichnen'}</button>`}${s.flipped ? `<div class="grades">${GRADES.map(([g, l]) => {
     const days = srs.interval(card, g, today(), cards.examDate(s.courseId));
-    return `<button class="g${g}${s.suggest === g ? ' suggest' : ''}" data-grade="${g}"><b>${l}</b><small>${s.practice ? g : days ? `${days} T` : 'gleich'}</small></button>`;
+    return `<button class="g${g}${s.suggest === g ? ' suggest' : ''}" data-grade="${g}"><b>${l}</b><small>${g === 1 || (g === 2 && !s.again.has(card.id)) ? 'gleich nochmal' : s.practice ? 'Übung' : days === 1 ? 'morgen' : `in ${days} Tagen`}</small></button>`;
   }).join('')}</div>` : `<button class="primary flip" data-s="flip">${!s.options ? 'Umdrehen' : s.shown ? 'Antwort prüfen' : 'Antworten zeigen'}</button>`}</footer>`;
     this.swipe($('.flash', el));
     pics.paint(el);
@@ -101,12 +102,17 @@ const study = {
     const s = this.s;
     const card = this.card();
     if (!card || !s.flipped) return;
-    s.history.push({ card: { ...card }, queue: [...s.queue], done: s.done, right: s.right, answered: s.answered, logged: !s.practice });
+    s.history.push({ card: { ...card }, queue: [...s.queue], done: s.done, right: s.right, answered: s.answered, again: new Set(s.again), logged: !s.practice });
+    const seen = s.again.has(card.id);
+    // Nochmal kommt immer wieder, Schwer einmal in derselben Runde
+    const repeat = g === 1 || (g === 2 && !seen);
     s.answered++;
     if (g > 1) s.right++;
     s.queue.shift();
-    if (g === 1) s.queue.splice(Math.min(s.queue.length, 4 + Math.floor(Math.random() * 3)), 0, card.id);
+    if (repeat) { s.again.add(card.id); s.queue.splice(Math.min(s.queue.length, 4 + Math.floor(Math.random() * 3)), 0, card.id); }
     else s.done++;
+    if (g < 3) card.hard = true;
+    else if (!seen) card.hard = false;
     if (!s.practice) {
       state.cards[state.cards.indexOf(card)] = srs.answer(card, g, today(), cards.examDate(s.courseId));
       this.log(1);
@@ -117,7 +123,7 @@ const study = {
     const s = this.s;
     const last = s?.history.pop();
     if (!last) return;
-    Object.assign(s, { queue: last.queue, done: last.done, right: last.right, answered: last.answered });
+    Object.assign(s, { queue: last.queue, done: last.done, right: last.right, answered: last.answered, again: last.again });
     const i = state.cards.findIndex((c) => c.id === last.card.id);
     if (i >= 0) state.cards[i] = last.card;
     if (last.logged) this.log(-1);

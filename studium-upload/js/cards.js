@@ -8,7 +8,8 @@ const cards = {
     return state.exams.filter((e) => e.courseId === courseId && e.date > today()).map((e) => e.date).sort()[0] || '';
   },
   isNew: (c) => !c.reps,
-  isHard: (c) => (c.lapses || 0) >= 3,
+  // schwierig: zuletzt mit Nochmal/Schwer bewertet oder schon oft vergessen
+  isHard: (c) => (c.lapses || 0) >= 3 || (c.hard ?? (!!c.reps && c.d > 6)),
 
   /* Neue Karten so verteilen, dass eine Woche vor der Prüfung alle einmal dran waren */
   newPerDay(list, courseId) {
@@ -253,7 +254,7 @@ E: warum`;
           <p class="small muted">${t.due.length} zum Wiederholen · ${t.fresh.length} neue · ${list.length} insgesamt${exam ? ` · Prüfung ${relDays(exam)}` : ''}</p>
           <div class="progress"><i style="width:${this.mastery(list) * 100}%"></i></div><p class="small muted">${Math.round(this.mastery(list) * 100)} % sitzen</p></div>
         <div class="actions">${n ? `<button class="primary big" data-act="study" data-id="${esc(courseId)}">Lernen</button>` : ''}
-          <button data-act="practice" data-id="${esc(courseId)}">Alle üben</button>${hard ? `<button data-act="hard" data-id="${esc(courseId)}">Knackpunkte (${hard})</button>` : ''}</div></section>` : ''}
+          <button data-act="practice" data-id="${esc(courseId)}">Alle üben</button>${hard ? `<button data-act="hard" data-id="${esc(courseId)}">Schwierige (${hard})</button>` : ''}</div></section>` : ''}
       <section class="card"><div class="actions" style="margin-bottom:12px"><button class="primary" data-act="card-import" data-id="${esc(courseId)}">✨ Mit KI</button><button data-act="card-add" data-id="${esc(courseId)}">+ Selbst schreiben</button></div>
         ${list.length ? `<input type="search" data-card-search placeholder="Karten durchsuchen" aria-label="Karten durchsuchen" value="${esc(cardsUi.search)}"><div id="card-list">${this.rows(courseId)}</div>`
     : '<p class="empty">Noch keine Karten. Lass sie dir von einer KI aus deinem Skript erstellen oder schreib sie selbst.</p>'}</section>`;
@@ -271,17 +272,18 @@ E: warum`;
 views.cards = () => {
   const ids = [...new Set([...state.cards.map((c) => c.courseId), ...currentCourses().map((c) => c.id)])].filter(course);
   return `<div class="head"><div><h1>Lernkarten</h1><p>Jeden Tag ein bisschen schlägt eine Nacht durchlernen</p></div></div>
-    <div class="grid">${ids.map((id) => {
+    <div class="grid decks">${ids.map((id) => {
       const c = course(id);
       const t = cards.today(id);
       const n = t.due.length + t.fresh.length;
-      return `<section class="card" style="${colorVar(c.color)}"><h3><span class="dot"></span> ${esc(c.name)}</h3>
-        <p class="small muted">${t.total ? `${n} heute · ${t.total} Karten · ${Math.round(cards.mastery(cards.of(id)) * 100)} % sitzen` : 'Noch keine Karten'}</p>
-        <div class="progress"><i style="width:${cards.mastery(cards.of(id)) * 100}%"></i></div>
-        <div class="actions">${n ? `<button class="primary" data-act="study" data-id="${esc(id)}">Lernen</button>` : ''}<button data-act="deck" data-id="${esc(id)}">${t.total ? 'Karten' : 'Karten anlegen'}</button></div></section>`;
+      const hard = cards.of(id).filter((x) => cards.isHard(x)).length;
+      const pct = Math.round(cards.mastery(cards.of(id)) * 100);
+      return `<section class="card deck" style="${colorVar(c.color)}">${thumb(id, 'cover-img')}
+        <div class="deck-body"><p class="deck-count"><b>${t.total ? n : '0'}</b><span>${t.total ? 'heute dran' : 'noch keine Karten'}</span></p>
+        <h3>${esc(c.name)}</h3><div class="progress"><i style="width:${pct}%"></i></div><p class="small muted">${t.total} Karten · ${pct} % sitzen</p>
+        <div class="actions">${n ? `<button class="primary" data-act="study" data-id="${esc(id)}">Lernen</button>` : ''}${hard ? `<button data-act="hard" data-id="${esc(id)}">Schwierige (${hard})</button>` : ''}<button data-act="deck" data-id="${esc(id)}">${t.total ? 'Alle Karten' : 'Karten anlegen'}</button></div></div></section>`;
     }).join('') || '<p class="empty">Lade zuerst deinen Studienplan.</p>'}</div>`;
 };
-
 document.addEventListener('input', (e) => {
   if (!e.target.matches('[data-card-search]')) return;
   cardsUi.search = e.target.value;

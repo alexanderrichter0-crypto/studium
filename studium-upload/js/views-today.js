@@ -10,6 +10,11 @@ const ring = (pct, label) => {
     <text x="52" y="52">${Math.round(p * 100)}%</text></svg>`;
 };
 
+/* Kursbild und Datumsblock, auf mehreren Seiten verwendet */
+const artUrl = (id) => new URL(`img/art/${artName(id)}.jpg`, location.href).href;
+const thumb = (id, cls = '') => `<span class="thumb ${cls}" style="background-image:url('${artUrl(id)}')" aria-hidden="true"></span>`;
+const dateBlock = (date) => `<span class="datebox"><b>${Number(date.slice(8))}</b><small>${fmtDate(date, { month: 'short' })}</small></span>`;
+
 const passedEcts = () => state.courses.filter((c) => c.status === 'bestanden').reduce((s, c) => s + num(c.ects), 0);
 
 /* Nächste Fristen: Anmeldebeginn, Anmeldeende, Prüfung */
@@ -47,14 +52,14 @@ function dayPlan(now, plans, dayItems) {
     const c = course(p.exam.courseId);
     const done = p.openToday === 0;
     const unit = p.exam.unitLabel || 'Seiten';
-    out.push({ kind: 'learn', icon: 'M12 6c-2-2-5-2-8-1v13c3-1 6-1 8 1 2-2 5-2 8-1V5c-3-1-6-1-8 1zm0 0v13', color: c?.color, done, time: 'lernen', title: c?.name || p.exam.title,
+    out.push({ courseId: c?.id, kind: 'learn', icon: 'M12 6c-2-2-5-2-8-1v13c3-1 6-1 8 1 2-2 5-2 8-1V5c-3-1-6-1-8 1zm0 0v13', color: c?.color, done, time: 'lernen', title: c?.name || p.exam.title,
       sub: `${done ? 'Tagesziel erreicht' : `${fmtNum(p.openToday)} ${unit} offen`} · Prüfung ${relDays(p.exam.date)}`,
       action: `<button data-act="log-custom" data-id="${esc(p.exam.id)}" aria-label="Andere Menge eintragen">+</button><input type="checkbox" class="switch big" data-goal="${esc(p.exam.id)}"${done ? ' checked disabled' : ''} aria-label="Tagesziel erledigt">` });
   }
   for (const id of [...new Set(state.cards.map((c) => c.courseId))].filter(course)) {
     const t = cards.today(id);
     const n = t.due.length + t.fresh.length;
-    if (n) out.push({ kind: 'cards', icon: 'M7 7h13v13H7zM4 17V4h13', color: course(id).color, time: 'Karten', title: course(id).name, sub: `${n} ${n === 1 ? 'Karte' : 'Karten'} · ${t.due.length} wiederholen, ${t.fresh.length} neu`,
+    if (n) out.push({ courseId: id, kind: 'cards', icon: 'M7 7h13v13H7zM4 17V4h13', color: course(id).color, time: 'Karten', title: course(id).name, sub: `${n} ${n === 1 ? 'Karte' : 'Karten'} · ${t.due.length} wiederholen, ${t.fresh.length} neu`,
       action: `<button class="primary" data-act="study" data-id="${esc(id)}">Lernen</button>` });
   }
   for (const i of dayItems) {
@@ -109,7 +114,7 @@ views.today = () => {
     ${empty ? '' : `<section class="card tip"><div class="grow"><b>Dein nächster Schritt</b><p>${esc(next.text)}</p></div>${next.action}</section>`}
     <section class="card"><h2 class="day-head">Dein Tag</h2>
       ${work.on(now) ? `<p class="chip warn">${esc(work.on(now).label)}: ${work.describe(work.on(now))}</p>` : ''}
-      ${list.length ? `<ol class="timeline">${list.map((x) => `<li class="${x.done ? 'done' : ''}" style="${colorVar(x.color)}"><span class="when">${esc(x.time)}</span><span class="pill" aria-hidden="true">${icon(x.icon)}</span>
+      ${list.length ? `<ol class="timeline">${list.map((x) => `<li class="${x.done ? 'done' : ''}" style="${colorVar(x.color)}"><span class="when">${esc(x.time)}</span>${x.courseId ? thumb(x.courseId, 'pill') : `<span class="pill" aria-hidden="true">${icon(x.icon)}</span>`}
         <span class="what"><b>${esc(x.title)}</b><small>${esc(x.sub)}</small></span><span class="do">${x.action}</span></li>`).join('')}</ol>` : '<p class="empty">Heute ist nichts eingeplant.</p>'}
     </section>
     <section class="card"><h2>Nächste 7 Tage (Lernstunden)</h2>
@@ -118,8 +123,8 @@ views.today = () => {
   </div><div class="stack">
     ${fun.streakCard()}
     <section class="card"><div class="hero">${ring(passedEcts() / total, 'Studienfortschritt')}<div><h2>Studienfortschritt</h2><span class="muted">${fmtNum(passedEcts())} von ${total} ECTS</span></div></div></section>
-    <section class="card"><h2>Als Nächstes</h2>
-      ${deadlines().slice(0, 5).map((d) => `<div class="row" style="${colorVar(d.c?.color)}"><span class="bar-v"></span><span class="grow"><b>${d.what}</b><br><span class="small muted">${esc(d.name)}</span></span><span class="chip">${relDays(d.date)}</span></div>`).join('') || '<p class="empty">Keine Fristen.</p>'}
+    <section class="card"><h2 class="day-head small-head">Als Nächstes</h2>
+      ${deadlines().slice(0, 5).map((d) => `<div class="due" style="${colorVar(d.c?.color)}">${dateBlock(d.date)}<span class="grow"><b>${d.what}</b><small>${esc(d.c?.name || d.name)}</small></span><span class="count">${relDays(d.date)}</span></div>`).join('') || '<p class="empty">Keine Fristen.</p>'}
     </section>
   </div></div>`;
 };
