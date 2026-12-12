@@ -64,6 +64,7 @@ function settingsForm() {
 const actions = {
   settings: () => settingsForm(),
   evening: () => evening.open(),
+  'card-reset': (id) => cards.reset(id),
   milestone: (date) => toast(MILESTONES.find((m) => m.date === date).info),
   'extra-cards': (id) => extra.add(id),
   'method-prompt': (id) => method.explain(id),

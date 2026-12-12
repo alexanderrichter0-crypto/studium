@@ -69,7 +69,7 @@ const study = {
       </article></div>
       <footer>${s.flipped ? '' : `<button class="scratch" data-s="sketch">✍️ ${s.mine ? 'Neu rechnen' : 'Selbst rechnen oder zeichnen'}</button>`}${s.flipped ? `<div class="grades">${GRADES.map(([g, l]) => {
     const days = srs.interval(card, g, today(), cards.examDate(card.courseId));
-    return `<button class="g${g}${s.suggest === g ? ' suggest' : ''}" data-grade="${g}"><b>${l}</b><small>${g === 1 || (g === 2 && !s.again.has(card.id)) ? 'gleich nochmal' : s.practice ? 'Übung' : (s.evening && ((card.first || today()) === today() || g === 2)) || days === 1 ? 'morgen' : `in ${days} Tagen`}</small></button>`;
+    return `<button class="g${g}${s.suggest === g ? ' suggest' : ''}" data-grade="${g}"><b>${l}</b><small>${g === 1 || (g === 2 && !s.again.has(card.id)) ? 'gleich nochmal' : s.practice ? 'Übung' : (s.evening && ((card.first || today()) === today() || g === 2)) || days === 1 ? 'morgen' : srs.plan(card, g, today(), cards.examDate(card.courseId)).step > srs.LADDER.length && cards.examDate(card.courseId) ? 'vor der Prüfung' : `in ${days} Tagen`}</small></button>`;
   }).join('')}</div>` : `<button class="primary flip" data-s="flip">${!s.options ? 'Umdrehen' : s.shown ? 'Antwort prüfen' : 'Antworten zeigen'}</button>`}</footer>`;
     this.swipe($('.flash', el));
     pics.paint(el);
@@ -120,7 +120,7 @@ const study = {
     if (!s.practice) {
       const next = srs.answer(card, g, today(), cards.examDate(card.courseId));
       // Abendrunde: neuer und wackliger Stoff kommt nach dem Schlafen gleich morgen noch einmal
-      if (s.evening) { next.eve = today(); if (next.first === today() || g < 3) next.due = addDays(today(), 1); }
+      if (s.evening) { next.eve = today(); if (next.first === today() || g < 3) next.due = addDays(today(), 1); if (next.first === today()) next.step = 0; }
       state.cards[state.cards.indexOf(card)] = next;
       this.log(1);
     }

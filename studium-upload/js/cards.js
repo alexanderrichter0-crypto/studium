@@ -254,7 +254,7 @@ E: warum`;
           <p class="small muted">${t.due.length} zum Wiederholen · ${t.fresh.length} neue · ${list.length} insgesamt${exam ? ` · Prüfung ${relDays(exam)}` : ''}</p>
           <div class="progress"><i style="width:${this.mastery(list) * 100}%"></i></div><p class="small muted">${Math.round(this.mastery(list) * 100)} % sitzen</p></div>
         <div class="actions">${extra.button(courseId)}<div class="actions">${n ? `<button class="primary big" data-act="study" data-id="${esc(courseId)}">Lernen</button>` : ''}
-          <button data-act="practice" data-id="${esc(courseId)}">Alle üben</button>${hard ? `<button data-act="hard" data-id="${esc(courseId)}">Schwierige (${hard})</button>` : ''}</div></section>` : ''}
+          <button data-act="practice" data-id="${esc(courseId)}">Alle üben</button>${list.some((c) => c.reps) ? `<button data-act="card-reset" data-id="${esc(courseId)}">Zurücksetzen</button>` : ''}${hard ? `<button data-act="hard" data-id="${esc(courseId)}">Schwierige (${hard})</button>` : ''}</div></section>` : ''}
       <section class="card"><div class="actions" style="margin-bottom:12px">${extra.button(courseId)}<button class="primary" data-act="card-import" data-id="${esc(courseId)}">✨ Mit KI</button><button data-act="card-add" data-id="${esc(courseId)}">+ Selbst schreiben</button></div>
         ${list.length ? `<input type="search" data-card-search placeholder="Karten durchsuchen" aria-label="Karten durchsuchen" value="${esc(cardsUi.search)}"><div id="card-list">${this.rows(courseId)}</div>`
     : '<p class="empty">Noch keine Karten. Lass sie dir von einer KI aus deinem Skript erstellen oder schreib sie selbst.</p>'}</section>`;
@@ -272,7 +272,7 @@ E: warum`;
 views.cards = () => {
   const ids = [...new Set([...state.cards.map((c) => c.courseId), ...currentCourses().map((c) => c.id)])].filter(course);
   return `<div class="head"><div><h1>Lernkarten</h1><p>Jeden Tag ein bisschen schlägt eine Nacht durchlernen</p></div>
-    <div class="actions"><button class="primary" data-act="evening">Abendrunde</button></div></div>
+    <div class="actions"><button class="primary" data-act="evening">Abendrunde</button>${state.cards.some((c) => c.reps) ? `<button data-act="card-reset">Alles zurücksetzen</button>` : ''}</div></div>
     <div class="grid decks">${ids.map((id) => {
       const c = course(id);
       const t = cards.today(id);
@@ -290,3 +290,17 @@ document.addEventListener('input', (e) => {
   cardsUi.search = e.target.value;
   $('#card-list').innerHTML = cards.rows(coursePage.id);
 });
+
+/* Lernfortschritt zurücksetzen, die Karten bleiben. Ohne Kurs: alle Karten samt Serie aus dem Kartenlernen. */
+cards.reset = (courseId) => {
+  const what = courseId ? `in „${course(courseId).name}“` : 'in allen Kursen (auch die Serie aus dem Kartenlernen)';
+  if (!confirm(`Lernfortschritt ${what} zurücksetzen?\nDie Karten bleiben erhalten.`)) return;
+  state.cards = state.cards.map((c) => {
+    if (courseId && c.courseId !== courseId) return c;
+    const { s, d, step, due, last, first, hard, eve, ...rest } = c;
+    return { ...rest, reps: 0, lapses: 0 };
+  });
+  if (!courseId) state.logs = state.logs.filter((l) => l.examId !== 'cards');
+  store.save();
+  toast('Zurückgesetzt. Alle Karten sind wieder neu.');
+};
