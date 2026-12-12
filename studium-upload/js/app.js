@@ -97,6 +97,7 @@ const actions = {
   'feed-sync': () => feeds.sync(true),
   'course-tab': (id) => { coursePage.tab = id; render(); },
   study: (id) => study.start(id),
+  recap: () => study.recap(),
   practice: (id) => study.start(id, 'all'),
   hard: (id) => study.start(id, 'hard'),
   'card-add': (id) => cards.form(null, id),

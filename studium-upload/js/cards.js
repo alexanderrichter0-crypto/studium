@@ -18,11 +18,26 @@ const cards = {
     if (!exam) return 20;
     return Math.max(10, Math.ceil(open / Math.max(1, diffDays(today(), exam) - 7)));
   },
+  /* Karten folgen den Lerntagen: neue nur zum Fach und Kapitel von heute, fällige als Wiederholung nur an Lerntagen.
+     Ohne Lernplan (keine Folgen, keine Prüfung mit Stoffmenge) gilt jeden Tag alles. */
+  learning() {
+    const now = today();
+    const planned = state.events.some((e) => e.prompt && e.date >= now) || state.exams.some((e) => e.date > now && e.units > 0);
+    const episodes = state.events.filter((e) => e.prompt && e.date === now);
+    const subjects = new Set([...episodes.map((e) => e.course),
+      ...planner.all().filter((p) => p.quotaToday > 0 || p.loggedToday > 0).map((p) => p.exam.courseId)]);
+    return { planned, episodes, subjects, day: !planned || subjects.size > 0 };
+  },
   today(courseId) {
     const list = this.of(courseId);
-    const due = list.filter((c) => !this.isNew(c) && c.due <= today());
-    const room = Math.max(0, this.newPerDay(list, courseId) - list.filter((c) => c.first === today()).length);
-    return { due, fresh: list.filter((c) => this.isNew(c)).slice(0, room), total: list.length };
+    const { planned, episodes, subjects, day } = this.learning();
+    const subject = !planned || subjects.has(courseId);
+    const due = day ? list.filter((c) => !this.isNew(c) && c.due <= today()) : [];
+    const room = subject ? Math.max(0, this.newPerDay(list, courseId) - list.filter((c) => c.first === today()).length) : 0;
+    const topics = episodes.filter((e) => e.course === courseId);
+    const chapter = list.filter((c) => topics.some((e) => evening.matches(evening.topicOf(c), e.title)));
+    const fresh = (chapter.length ? chapter : list).filter((c) => this.isNew(c)).slice(0, room);
+    return { due, fresh, total: list.length, subject, day };
   },
   /* Anteil, der heute sicher sitzt: durchschnittliche Erinnerungswahrscheinlichkeit, neue Karten zählen 0 */
   mastery(list) {
@@ -250,7 +265,7 @@ E: warum`;
     const exam = this.examDate(courseId);
     const hard = list.filter((c) => this.isHard(c)).length;
     return `${list.length ? `<section class="card mb deck-head" style="${colorVar(course(courseId).color)}">
-        <div class="grow"><h2>${n ? `${n} Karten für heute` : 'Für heute erledigt ✓'}</h2>
+        <div class="grow"><h2>${n ? `${n} Karten für heute` : t.subject && t.day ? 'Für heute erledigt ✓' : 'Heute nicht dran'}</h2>
           <p class="small muted">${t.due.length} zum Wiederholen · ${t.fresh.length} neue · ${list.length} insgesamt${exam ? ` · Prüfung ${relDays(exam)}` : ''}</p>
           <div class="progress"><i style="width:${this.mastery(list) * 100}%"></i></div><p class="small muted">${Math.round(this.mastery(list) * 100)} % sitzen</p></div>
         <div class="actions">${extra.button(courseId)}<div class="actions">${n ? `<button class="primary big" data-act="study" data-id="${esc(courseId)}">Lernen</button>` : ''}

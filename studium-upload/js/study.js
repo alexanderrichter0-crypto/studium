@@ -12,6 +12,12 @@ const study = {
     if (!queue.length) return toast('Keine Karten dafür');
     this.run(queue, { practice: mode !== 'plan' });
   },
+  /* Fällige Karten der Fächer, die heute nicht dran sind */
+  recap() {
+    const queue = [...new Set(state.cards.map((c) => c.courseId))].filter(course).map((id) => cards.today(id)).filter((t) => !t.subject).flatMap((t) => t.due);
+    if (!queue.length) return toast('Nichts zu wiederholen');
+    this.run(this.shuffle(queue));
+  },
   /* Eine Runde mit beliebigen Karten, auch aus mehreren Kursen */
   run(queue, { practice = false, evening: eve = false } = {}) {
     this.close();

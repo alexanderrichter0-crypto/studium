@@ -57,12 +57,17 @@ function dayPlan(now, plans, dayItems) {
       sub: `${done ? 'Tagesziel erreicht' : `${fmtNum(p.openToday)} ${unit} offen`} · Prüfung ${relDays(p.exam.date)}`,
       action: `<button data-act="log-custom" data-id="${esc(p.exam.id)}" aria-label="Andere Menge eintragen">+</button><input type="checkbox" class="switch big" data-goal="${esc(p.exam.id)}"${done ? ' checked disabled' : ''} aria-label="Tagesziel erledigt">` });
   }
+  const learning = cards.learning();
+  const recap = [];
   for (const id of [...new Set(state.cards.map((c) => c.courseId))].filter(course)) {
     const t = cards.today(id);
     const n = t.due.length + t.fresh.length;
-    if (n) out.push({ courseId: id, kind: 'cards', icon: 'M7 7h13v13H7zM4 17V4h13', color: course(id).color, time: 'Karten', title: course(id).name, sub: `${n} ${n === 1 ? 'Karte' : 'Karten'} · ${t.due.length} wiederholen, ${t.fresh.length} neu`,
+    if (!t.subject) recap.push(...t.due);
+    else if (n) out.push({ courseId: id, kind: 'cards', icon: 'M7 7h13v13H7zM4 17V4h13', color: course(id).color, time: 'Karten', title: course(id).name, sub: `${n} ${n === 1 ? 'Karte' : 'Karten'}${learning.planned ? ' zum Stoff von heute' : ''} · ${t.due.length} wiederholen, ${t.fresh.length} neu`,
       action: `<button class="primary" data-act="study" data-id="${esc(id)}">Lernen</button>` });
   }
+  if (recap.length && learning.day) out.push({ kind: 'recap', icon: 'cards', color: 4, time: 'Recap', title: 'Kurz wiederholen', sub: `${recap.length} ${recap.length === 1 ? 'Karte' : 'Karten'} von früheren Lerntagen`,
+    action: '<button data-act="recap">Starten</button>' });
   const tonight = evening.count();
   if (tonight) out.push({ kind: 'evening', icon: 'evening', color: 4, time: 'abends', title: 'Abendrunde', sub: `Noch einmal abrufen, was heute dran war · ${tonight} ${tonight === 1 ? 'Karte' : 'Karten'}`,
     action: '<button class="primary" data-act="evening">Starten</button>' });
@@ -84,7 +89,9 @@ function nextStep(list, plans, hour) {
   const deck = list.find((x) => x.kind === 'cards');
   if (deck) return { text: `Noch ${deck.sub.split(' · ')[0]} in ${deck.title}.`, action: deck.action };
   if (list.some((x) => x.kind === 'learn')) return { text: 'Für heute ist alles erledigt. Gönn dir die Pause.', action: '' };
-  const first = plans.flatMap((p) => p.days).sort().find((d) => d > today());
+  const recap = list.find((x) => x.kind === 'recap');
+  if (recap) return { text: `Noch ${recap.sub}.`, action: recap.action };
+  const first = [...plans.flatMap((p) => p.days), ...state.events.filter((e) => e.prompt).map((e) => e.date)].sort().find((d) => d > today());
   return { text: first ? `Heute ist nichts geplant. Weiter geht es am ${fmtDate(first, { weekday: 'long', day: 'numeric', month: 'long' })}.` : 'Lege eine Prüfung mit Stoffmenge an, dann entsteht dein Lernplan.', action: '' };
 }
 
