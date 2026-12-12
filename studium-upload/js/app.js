@@ -1,14 +1,14 @@
 'use strict';
-const icon = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+const icon = (d) => `<svg class="ic-${ICONS[d] ? d : 'x'}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[d] || `<path d="${d}"/>`}</svg>`;
 const PAGES = [
-  ['today', 'Heute', 'M3 11 12 4l9 7M5 10v10h14V10'],
-  ['courses', 'Kurse', 'M4 5a2 2 0 0 1 2-2h14v15H6a2 2 0 0 0-2 2zm0 15a2 2 0 0 0 2 1h14v-3'],
-  ['exams', 'Prüfungen', 'M9 11l3 3 8-8M20 12v7H4V5h11'],
-  ['cards', 'Karten', 'M7 7h13v13H7zM4 17V4h13'],
-  ['podcast', 'Podcast', 'M4 15v-3a8 8 0 0 1 16 0v3M4 14h3v6H4zM17 14h3v6h-3z'],
-  ['calendar', 'Kalender', 'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5'],
-  ['semester', 'Semester', 'M4 4h4v16H4zM10 4h4v11h-4zM16 4h4v14h-4z'],
-  ['studies', 'Studium', 'M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5'],
+  ['today', 'Heute'],
+  ['courses', 'Kurse'],
+  ['exams', 'Prüfungen'],
+  ['cards', 'Karten'],
+  ['podcast', 'Podcast'],
+  ['calendar', 'Kalender'],
+  ['semester', 'Semester'],
+  ['studies', 'Studium'],
 ];
 
 function route() {
@@ -16,13 +16,15 @@ function route() {
   return { page: PAGES.some(([p]) => p === page) ? page : 'today', id };
 }
 
+let lastPage = '';
 function render() {
   // ohne Anmeldung wird nichts von den Daten angezeigt
   document.body.classList.toggle('locked', !cloud.on());
   if (!cloud.on()) return cloud.gate();
   const { page, id } = route();
-  $('#nav').innerHTML = `<div class="brand">studium</div>${PAGES.map(([p, label, d]) => `<a href="#${p}"${p === page ? ' aria-current="page"' : ''}>${icon(d)}<span>${label}</span></a>`).join('')}
-    <a href="#" class="settings" data-act="settings" aria-label="Einstellungen">${icon('M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4')}<span>Einstellungen</span></a>`;
+  $('#nav').innerHTML = `<div class="brand">studium</div>${PAGES.map(([p, label]) => `<a href="#${p}"${p === page ? `${p !== lastPage ? ' class="play"' : ''} aria-current="page"` : ''}>${icon(p)}<span>${label}</span></a>`).join('')}
+    <a href="#" class="settings" data-act="settings" aria-label="Einstellungen">${icon('settings')}<span>Einstellungen</span></a>`;
+  lastPage = page;
   const board = $('.board');
   const scroll = board?.scrollLeft;
   $('#main').innerHTML = views[page](id);
@@ -61,6 +63,10 @@ function settingsForm() {
 
 const actions = {
   settings: () => settingsForm(),
+  evening: () => evening.open(),
+  milestone: (date) => toast(MILESTONES.find((m) => m.date === date).info),
+  'extra-cards': (id) => extra.add(id),
+  'method-prompt': (id) => method.explain(id),
   'load-curriculum': () => { const n = store.loadCurriculum(); toast(n ? `${n} Einträge aus deinem Plan hinzugefügt` : 'Der Plan ist schon geladen'); },
   'add-course': (id) => courseForm({}, id ? { semester: Number(id) } : {}),
   'edit-course': (id) => courseForm(course(id)),
@@ -82,7 +88,7 @@ const actions = {
   'pod-open': (id) => { podcastUi.open.has(id) ? podcastUi.open.delete(id) : podcastUi.open.add(id); render(); },
   'copy-prompt': async (id) => {
     const [eventId, key] = id.split(':');
-    try { await navigator.clipboard.writeText(state.events.find((e) => e.id === eventId)[key]); toast('Prompt kopiert'); }
+    try { await navigator.clipboard.writeText(state.events.find((e) => e.id === eventId)[key] + (key === 'prompt' ? `\n${PODCAST_ADDON}` : '')); toast('Prompt kopiert'); }
     catch { toast('Kopieren ging nicht. Halte den Text gedrückt und kopiere ihn.'); }
   },
   feeds: () => feeds.form(),

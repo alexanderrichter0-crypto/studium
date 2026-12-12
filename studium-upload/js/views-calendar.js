@@ -49,6 +49,7 @@ function calendarItems() {
     if (e.regStart) items.push({ date: e.regStart, title: `Anmeldung ab${e.regStartTime ? ' ' + e.regStartTime : ''}: ${name}`, cat: 'frist', color: 2, examId: e.id });
     if (e.regEnd) items.push({ date: e.regEnd, title: `Anmeldeschluss${e.regEndTime ? ' ' + e.regEndTime : ''}: ${name}`, cat: 'frist', color: 2, examId: e.id });
   }
+  for (const m of MILESTONES) items.push({ date: m.date, title: m.title, cat: 'frist', color: 2, milestone: m.info });
   return [...planItems(), ...items].sort((a, b) => a.date.localeCompare(b.date) || (a.start || '').localeCompare(b.start || ''));
 }
 
@@ -109,6 +110,7 @@ const onlyPlan = () => NOT_PLAN.every((k) => calUi.hidden.has(k));
 
 /* Wohin ein Klick führt: zur passenden Seite; eigene Termine und Arbeitstage bleiben zum Bearbeiten */
 function calTarget(i) {
+  if (i.milestone) return ['milestone', i.date];
   if (i.prompt) return ['goto-podcast', i.eventId];
   if (i.plan) return ['goto-course', i.courseId + '|cards'];
   if (i.workId) return ['edit-work', i.workId];

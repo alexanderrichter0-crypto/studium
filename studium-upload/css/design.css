@@ -109,3 +109,19 @@ a.course.folder .body { inset: auto 0 0 0; min-height: 96px; }
   .pod-row { gap: 10px; }
   .pod-row .thumb { display: none; }
 }
+/* Lernen lernen */
+.method summary { display: grid; cursor: pointer; }
+.method summary b { font-size: 1.4rem; font-weight: 500; letter-spacing: -.02em; }
+.method ol { padding-left: 1.3em; display: grid; gap: 8px; }
+.lesson small { text-transform: uppercase; letter-spacing: .1em; font-size: .68rem; color: var(--pop); }
+.lesson p { font-size: 1.15rem; line-height: 1.35; margin: 6px 0; }
+.routine { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); margin-bottom: 18px; }
+.routine p { margin: 0; padding: 12px 14px; background: var(--surface); display: grid; align-content: start; gap: 4px; font-size: .9rem; }
+.routine small { text-transform: uppercase; letter-spacing: .08em; font-size: .66rem; color: var(--muted); }
+.routine b { font-size: 1.1rem; }
+.phases { padding: 14px 0; border-top: 1px solid var(--line); }
+.phases ol { list-style: none; padding: 0; margin: 8px 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+.phases li { border-top: 6px solid var(--surface-2); padding-top: 6px; font-size: .85rem; display: grid; overflow-wrap: anywhere; }
+.phases li small { color: var(--muted); }
+.phases li.past { border-color: color-mix(in srgb, var(--cc) 45%, var(--surface-2)); }
+.phases li.now { border-color: var(--cc); font-weight: 700; }

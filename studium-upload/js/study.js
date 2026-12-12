@@ -10,14 +10,17 @@ const study = {
     if (mode === 'plan') { const t = cards.today(courseId); queue = [...this.shuffle(t.due), ...t.fresh]; }
     else queue = this.shuffle(cards.of(courseId).filter((c) => mode === 'all' || cards.isHard(c)));
     if (!queue.length) return toast('Keine Karten dafür');
+    this.run(queue, { practice: mode !== 'plan' });
+  },
+  /* Eine Runde mit beliebigen Karten, auch aus mehreren Kursen */
+  run(queue, { practice = false, evening: eve = false } = {}) {
     this.close();
     // practice: freies Üben verändert den Wiederholungsplan nicht
-    this.s = { courseId, practice: mode !== 'plan', queue: queue.map((c) => c.id), total: queue.length, done: 0, right: 0, answered: 0, flipped: false, history: [], again: new Set() };
+    this.s = { evening: eve, practice, queue: queue.map((c) => c.id), total: queue.length, done: 0, right: 0, answered: 0, flipped: false, history: [], again: new Set() };
     const el = document.createElement('div');
     el.className = 'study';
     el.setAttribute('role', 'dialog');
-    el.setAttribute('aria-label', `Lernen: ${course(courseId).name}`);
-    el.style.cssText = colorVar(course(courseId).color);
+    el.setAttribute('aria-label', eve ? 'Abendrunde' : `Lernen: ${course(queue[0].courseId).name}`);
     document.body.append(el);
     document.body.classList.add('studying');
     this.show();
@@ -45,6 +48,7 @@ const study = {
     const el = $('.study');
     const card = this.card();
     if (!card) return this.finish();
+    el.style.cssText = colorVar(course(card.courseId).color);
     const isCloze = /\{\{.+?\}\}/.test(card.front);
     const options = s.options && s.options.map((o, i) => {
       const cls = s.flipped ? (o.ok ? 'right' : s.picked.has(i) ? 'wrong' : '') : s.picked.has(i) ? 'picked' : '';
@@ -55,8 +59,8 @@ const study = {
         <span class="small muted">${s.done}/${s.total}</span>
         <button data-s="undo" aria-label="Rückgängig"${s.history.length ? '' : ' disabled'}>↩</button><button data-s="edit" aria-label="Karte bearbeiten">✎</button></header>
       <div class="stage"><article class="flash${s.flipped ? ' flipped' : ''}">
-        <div class="flash-art" style="background-image:url('${artUrl(s.courseId)}')"></div>
-        <p class="kicker"><span>${esc(card.topic || course(s.courseId).name)}</span>${cards.isNew(card) ? '<em>neu</em>' : cards.isHard(card) ? '<em>schwierig</em>' : ''}${s.practice ? '<em>Übung</em>' : ''}</p>
+        <div class="flash-art" style="background-image:url('${artUrl(card.courseId)}')"></div>
+        <p class="kicker"><span>${esc(s.evening ? `${course(card.courseId).name} · ${card.topic || 'Abendrunde'}` : card.topic || course(card.courseId).name)}</span>${cards.isNew(card) ? '<em>neu</em>' : cards.isHard(card) ? '<em>schwierig</em>' : ''}${s.practice ? '<em>Übung</em>' : ''}</p>
         <div class="front">${cards.html(card.front, isCloze && !s.flipped ? 'hide' : '')}</div>
         ${card.frontImg ? `<img class="card-img" data-img="${esc(card.frontImg)}" alt="Bild zur Frage">` : ''}
         ${!options ? '' : s.shown || s.flipped ? `<div class="options">${options}</div>` : '<p class="small muted think">Erst im Kopf beantworten, dann die Antworten ansehen.</p>'}
@@ -64,8 +68,8 @@ const study = {
         ${s.mine ? `<div class="mine"><span class="small muted">Dein Versuch</span><img class="card-img" src="${s.mine}" alt="Deine Zeichnung"></div>` : ''}
       </article></div>
       <footer>${s.flipped ? '' : `<button class="scratch" data-s="sketch">✍️ ${s.mine ? 'Neu rechnen' : 'Selbst rechnen oder zeichnen'}</button>`}${s.flipped ? `<div class="grades">${GRADES.map(([g, l]) => {
-    const days = srs.interval(card, g, today(), cards.examDate(s.courseId));
-    return `<button class="g${g}${s.suggest === g ? ' suggest' : ''}" data-grade="${g}"><b>${l}</b><small>${g === 1 || (g === 2 && !s.again.has(card.id)) ? 'gleich nochmal' : s.practice ? 'Übung' : days === 1 ? 'morgen' : `in ${days} Tagen`}</small></button>`;
+    const days = srs.interval(card, g, today(), cards.examDate(card.courseId));
+    return `<button class="g${g}${s.suggest === g ? ' suggest' : ''}" data-grade="${g}"><b>${l}</b><small>${g === 1 || (g === 2 && !s.again.has(card.id)) ? 'gleich nochmal' : s.practice ? 'Übung' : (s.evening && ((card.first || today()) === today() || g === 2)) || days === 1 ? 'morgen' : `in ${days} Tagen`}</small></button>`;
   }).join('')}</div>` : `<button class="primary flip" data-s="flip">${!s.options ? 'Umdrehen' : s.shown ? 'Antwort prüfen' : 'Antworten zeigen'}</button>`}</footer>`;
     this.swipe($('.flash', el));
     pics.paint(el);
@@ -114,7 +118,10 @@ const study = {
     if (g < 3) card.hard = true;
     else if (!seen) card.hard = false;
     if (!s.practice) {
-      state.cards[state.cards.indexOf(card)] = srs.answer(card, g, today(), cards.examDate(s.courseId));
+      const next = srs.answer(card, g, today(), cards.examDate(card.courseId));
+      // Abendrunde: neuer und wackliger Stoff kommt nach dem Schlafen gleich morgen noch einmal
+      if (s.evening) { next.eve = today(); if (next.first === today() || g < 3) next.due = addDays(today(), 1); }
+      state.cards[state.cards.indexOf(card)] = next;
       this.log(1);
     }
     this.show();
@@ -143,7 +150,7 @@ const study = {
     const n = planner.streak();
     this.close();
     fun.party({
-      icon: '🎉', title: `${s.total} Karten geschafft!`,
+      icon: '🎉', title: s.evening ? `Abendrunde fertig: ${s.total} Karten` : `${s.total} Karten geschafft!`,
       text: `${rate} % gewusst.${!s.practice && n > 1 ? ` ${n} Tage in Folge.` : ''}`,
     });
     render();
@@ -195,7 +202,7 @@ document.addEventListener('click', (e) => {
   else if (b.dataset.s === 'flip') study.flip();
   else if (b.dataset.s === 'sketch') study.scratch();
   else if (b.dataset.s === 'undo') study.undo();
-  else if (b.dataset.s === 'edit') cards.form(study.card(), study.s.courseId);
+  else if (b.dataset.s === 'edit') cards.form(study.card(), study.card().courseId);
   else if (b.dataset.s === 'close') { study.close(); render(); }
 });
 

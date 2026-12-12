@@ -7,7 +7,7 @@ function podcastBody(e) {
   const box = (label, text, key) => `<p class="small muted">${label}</p><pre class="prompt">${esc(text)}</pre>
     <div class="actions"><button class="primary" data-act="copy-prompt" data-id="${esc(e.id)}:${key}">Prompt kopieren</button></div>`;
   return `${e.source_file ? `<p class="small">In NotebookLM als Quelle wählen: <b>${esc(e.source_file)}</b></p>` : ''}
-    ${box('Morgens beim Hund, abends noch einmal', e.prompt, 'prompt')}
+    ${box('Morgens beim Hund: der Überblick', `${e.prompt}\n${PODCAST_ADDON}`, 'prompt')}
     ${e.prompt2 ? box('Kurze Abendfolge (schweres Thema)', e.prompt2, 'prompt2') : ''}`;
 }
 
@@ -32,3 +32,6 @@ views.podcast = () => {
     ${podcastList('Nächste Tage', all.filter((e) => e.date > now))}
     ${podcastList('Vergangene', all.filter((e) => e.date < now).reverse())}`;
 };
+
+/* Der Podcast ist der Überblick am Morgen; diese Ergänzung geht mit jedem Prompt mit */
+const PODCAST_ADDON = 'Stell ganz am Anfang zwei Fragen, auf die ich beim Hören achten soll, und beantworte sie am Ende erst nach einer kurzen Denkpause.';

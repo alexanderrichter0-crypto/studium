@@ -253,9 +253,9 @@ E: warum`;
         <div class="grow"><h2>${n ? `${n} Karten für heute` : 'Für heute erledigt ✓'}</h2>
           <p class="small muted">${t.due.length} zum Wiederholen · ${t.fresh.length} neue · ${list.length} insgesamt${exam ? ` · Prüfung ${relDays(exam)}` : ''}</p>
           <div class="progress"><i style="width:${this.mastery(list) * 100}%"></i></div><p class="small muted">${Math.round(this.mastery(list) * 100)} % sitzen</p></div>
-        <div class="actions">${n ? `<button class="primary big" data-act="study" data-id="${esc(courseId)}">Lernen</button>` : ''}
+        <div class="actions">${extra.button(courseId)}<div class="actions">${n ? `<button class="primary big" data-act="study" data-id="${esc(courseId)}">Lernen</button>` : ''}
           <button data-act="practice" data-id="${esc(courseId)}">Alle üben</button>${hard ? `<button data-act="hard" data-id="${esc(courseId)}">Schwierige (${hard})</button>` : ''}</div></section>` : ''}
-      <section class="card"><div class="actions" style="margin-bottom:12px"><button class="primary" data-act="card-import" data-id="${esc(courseId)}">✨ Mit KI</button><button data-act="card-add" data-id="${esc(courseId)}">+ Selbst schreiben</button></div>
+      <section class="card"><div class="actions" style="margin-bottom:12px">${extra.button(courseId)}<button class="primary" data-act="card-import" data-id="${esc(courseId)}">✨ Mit KI</button><button data-act="card-add" data-id="${esc(courseId)}">+ Selbst schreiben</button></div>
         ${list.length ? `<input type="search" data-card-search placeholder="Karten durchsuchen" aria-label="Karten durchsuchen" value="${esc(cardsUi.search)}"><div id="card-list">${this.rows(courseId)}</div>`
     : '<p class="empty">Noch keine Karten. Lass sie dir von einer KI aus deinem Skript erstellen oder schreib sie selbst.</p>'}</section>`;
   },
@@ -271,7 +271,8 @@ E: warum`;
 
 views.cards = () => {
   const ids = [...new Set([...state.cards.map((c) => c.courseId), ...currentCourses().map((c) => c.id)])].filter(course);
-  return `<div class="head"><div><h1>Lernkarten</h1><p>Jeden Tag ein bisschen schlägt eine Nacht durchlernen</p></div></div>
+  return `<div class="head"><div><h1>Lernkarten</h1><p>Jeden Tag ein bisschen schlägt eine Nacht durchlernen</p></div>
+    <div class="actions"><button class="primary" data-act="evening">Abendrunde</button></div></div>
     <div class="grid decks">${ids.map((id) => {
       const c = course(id);
       const t = cards.today(id);
@@ -281,7 +282,7 @@ views.cards = () => {
       return `<section class="card deck" style="${colorVar(c.color)}">${thumb(id, 'cover-img')}
         <div class="deck-body"><p class="deck-count"><b>${t.total ? n : '0'}</b><span>${t.total ? 'heute dran' : 'noch keine Karten'}</span></p>
         <h3>${esc(c.name)}</h3><div class="progress"><i style="width:${pct}%"></i></div><p class="small muted">${t.total} Karten · ${pct} % sitzen</p>
-        <div class="actions">${n ? `<button class="primary" data-act="study" data-id="${esc(id)}">Lernen</button>` : ''}${hard ? `<button data-act="hard" data-id="${esc(id)}">Schwierige (${hard})</button>` : ''}<button data-act="deck" data-id="${esc(id)}">${t.total ? 'Alle Karten' : 'Karten anlegen'}</button></div></div></section>`;
+        <div class="actions">${n ? `<button class="primary" data-act="study" data-id="${esc(id)}">Lernen</button>` : ''}${hard ? `<button data-act="hard" data-id="${esc(id)}">Schwierige (${hard})</button>` : ''}<button data-act="deck" data-id="${esc(id)}">${t.total ? 'Alle Karten' : 'Karten anlegen'}</button>${extra.button(id)}</div></div></section>`;
     }).join('') || '<p class="empty">Lade zuerst deinen Studienplan.</p>'}</div>`;
 };
 document.addEventListener('input', (e) => {

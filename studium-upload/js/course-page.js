@@ -36,7 +36,7 @@ function courseDetail(c) {
   const tab = coursePage.tab;
   const exams = state.exams.filter((e) => e.courseId === c.id);
   if (tab === 'files' || tab === 'audio') queueMicrotask(() => renderFiles(c.id));
-  const body = tab === 'info' ? courseInfo(c)
+  const body = tab === 'info' ? method.box(c.id) + courseInfo(c)
     : tab === 'cards' ? cards.panel(c.id)
     : tab === 'exam' ? `<div class="grid">${exams.map(examCard).join('') || '<section class="card"><p class="empty">Keine Prüfung eingetragen.</p></section>'}</div>`
       : courseFiles(c, tab === 'audio');

@@ -22,6 +22,7 @@ views.semester = () => {
     <p><b>${fmtNum(passed)}</b><span>ECTS bestanden</span></p>
     <p><b>${exams.length}</b><span>Prüfungen</span></p></div>
   ${ects > 33 ? '<p class="chip warn mb">! Deutlich über 30 ECTS, plane das bewusst</p>' : ''}
+  ${method.semester(list)}
   <div class="split"><div class="stack">
     <section class="card"><h2 class="day-head">Kurse</h2>${list.map((c) => `<div class="due" style="${colorVar(c.color)}">${thumb(c.id)}<span class="grow"><b>${esc(c.name)}</b><small>${fmtNum(num(c.ects))} ECTS · ${STATUS[c.status] || ''}</small></span><button data-act="edit-course" data-id="${esc(c.id)}">Bearbeiten</button></div>`).join('') || '<p class="empty">Noch nichts geplant.</p>'}
       ${others.length ? `<select data-pull="${n}" aria-label="Kurs in dieses Semester holen"><option value="">Kurs aus anderem Semester hierher holen …</option>${others.map((c) => `<option value="${esc(c.id)}">${c.semester}. Sem.: ${esc(c.name)}</option>`).join('')}</select>` : ''}</section>

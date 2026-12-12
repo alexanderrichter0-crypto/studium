@@ -1,0 +1,35 @@
+/* Bewegte Icons: spielen beim Überfahren, Antippen und beim Öffnen einer Seite */
+svg .a { stroke: var(--pop); transform-box: fill-box; transform-origin: center; }
+:is(a, button, li):is(:hover, :active) > :is(svg, .pill svg), nav a.play svg { animation: ic-pop .5s cubic-bezier(.3, 1.6, .5, 1); }
+:is(a, li):is(:hover, :active) .a, nav a.play .a { animation: var(--ic, ic-bounce) .7s cubic-bezier(.3, 1.5, .5, 1); }
+.ic-today { --ic: ic-door; }
+.ic-today .a { transform-origin: left center; }
+.ic-courses { --ic: ic-drop; }
+.ic-courses .a { transform-origin: center top; }
+.ic-exams { --ic: ic-draw; }
+.ic-exams .a { stroke-dasharray: 1; }
+.ic-cards { --ic: ic-fan; }
+.ic-podcast { --ic: ic-wave; }
+.ic-semester { --ic: ic-grow; }
+.ic-semester .a { transform-origin: center top; }
+.ic-studies { --ic: ic-swing; }
+.ic-studies .a { transform-origin: center top; }
+.ic-settings { --ic: ic-slide; }
+.ic-settings .b { animation-direction: reverse !important; }
+.ic-evening { --ic: ic-twinkle; }
+
+@keyframes ic-pop { 40% { transform: scale(1.18) rotate(-4deg); } }
+@keyframes ic-bounce { 40% { transform: translateY(-3px); } }
+@keyframes ic-door { 40% { transform: scaleX(.3); } }
+@keyframes ic-drop { 0% { transform: scaleY(0); } 60% { transform: scaleY(1.2); } }
+@keyframes ic-draw { 0% { stroke-dashoffset: 1; } 100% { stroke-dashoffset: 0; } }
+@keyframes ic-fan { 40% { transform: translate(-2px, -2px) rotate(-10deg); } }
+@keyframes ic-wave { 25% { transform: scaleY(1.8); } 50% { transform: scaleY(.4); } 75% { transform: scaleY(1.4); } }
+@keyframes ic-grow { 30% { transform: scaleY(.3); } 65% { transform: scaleY(1.4); } }
+@keyframes ic-swing { 25% { transform: rotate(35deg); } 50% { transform: rotate(-25deg); } 75% { transform: rotate(12deg); } }
+@keyframes ic-slide { 35% { transform: translateX(-5px); } 70% { transform: translateX(3px); } }
+@keyframes ic-twinkle { 50% { transform: rotate(90deg) scale(1.4); } }
+
+@media (prefers-reduced-motion: reduce) { svg, svg .a { animation: none !important; } }
+
+#nav svg { width: 22px; height: 22px; overflow: visible; }

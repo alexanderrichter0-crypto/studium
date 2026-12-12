@@ -28,6 +28,7 @@ function deadlines() {
     if (!e.registered && e.regEnd >= now) out.push({ date: e.regEnd, what: 'Anmeldeschluss', name, e, c });
     if (e.date >= now) out.push({ date: e.date, what: 'Prüfung', name, e, c });
   }
+  for (const m of MILESTONES) if (m.date >= now) out.push({ date: m.date, what: m.title, name: m.info });
   return out.sort((a, b) => a.date.localeCompare(b.date));
 }
 
@@ -45,7 +46,7 @@ function weekStrip(now) {
 function dayPlan(now, plans, dayItems) {
   const out = [];
   for (const e of state.events.filter((x) => x.prompt && x.date === now)) {
-    out.push({ kind: 'podcast', icon: 'M4 15v-3a8 8 0 0 1 16 0v3M4 14h3v6H4zM17 14h3v6h-3z', color: 4, time: 'früh', title: e.title.replace(/^🎧 /, ''), sub: 'Beim Gassigehen, abends noch einmal',
+    out.push({ kind: 'podcast', icon: 'podcast', color: 4, time: 'früh', title: e.title.replace(/^🎧 /, ''), sub: 'Überblick beim Gassigehen: achte auf die zwei Fragen',
       action: `<button data-act="goto-podcast" data-id="${esc(e.id)}">Öffnen</button>` });
   }
   for (const p of plans.filter((x) => x.quotaToday > 0 || x.loggedToday > 0)) {
@@ -62,6 +63,9 @@ function dayPlan(now, plans, dayItems) {
     if (n) out.push({ courseId: id, kind: 'cards', icon: 'M7 7h13v13H7zM4 17V4h13', color: course(id).color, time: 'Karten', title: course(id).name, sub: `${n} ${n === 1 ? 'Karte' : 'Karten'} · ${t.due.length} wiederholen, ${t.fresh.length} neu`,
       action: `<button class="primary" data-act="study" data-id="${esc(id)}">Lernen</button>` });
   }
+  const tonight = evening.count();
+  if (tonight) out.push({ kind: 'evening', icon: 'evening', color: 4, time: 'abends', title: 'Abendrunde', sub: `Noch einmal abrufen, was heute dran war · ${tonight} ${tonight === 1 ? 'Karte' : 'Karten'}`,
+    action: '<button class="primary" data-act="evening">Starten</button>' });
   for (const i of dayItems) {
     out.push({ kind: 'event', icon: i.cat === 'pruefung' ? 'M9 11l3 3 8-8M20 12v7H4V5h11' : 'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5', color: i.color ?? 4, time: i.start || 'Tag', title: i.title,
       sub: [i.start && `${i.start}${i.end ? '–' + i.end : ''}`, i.location].filter(Boolean).join(' · ') || 'ganztägig', action: '' });
@@ -73,6 +77,8 @@ function dayPlan(now, plans, dayItems) {
 function nextStep(list, plans, hour) {
   const podcast = list.find((x) => x.kind === 'podcast');
   if (podcast && hour < 11) return { text: `Starte mit dem Podcast: ${podcast.title}`, action: podcast.action };
+  const night = list.find((x) => x.kind === 'evening');
+  if (night && hour >= 18) return { text: 'Zeit für die Abendrunde: noch einmal abrufen, was heute dran war.', action: night.action };
   const learn = list.find((x) => x.kind === 'learn' && !x.done);
   if (learn) return { text: `Als Nächstes ${learn.title}: ${learn.sub}.`, action: '' };
   const deck = list.find((x) => x.kind === 'cards');
@@ -112,6 +118,7 @@ views.today = () => {
   ${regOpen.map((e) => `<section class="card mb"><div class="row"><span class="grow"><span class="chip warn">! Anmeldung offen</span><br><b>${esc(e.title)}</b> ${esc(course(e.courseId)?.name || '')}<br><span class="small muted">bis ${fmtDate(e.regEnd)} (${relDays(e.regEnd)}), in u:space anmelden</span></span><button data-act="registered" data-id="${esc(e.id)}">Angemeldet ✓</button></div></section>`).join('')}
   <div class="split"><div class="stack">
     ${empty ? '' : `<section class="card tip"><div class="grow"><b>Dein nächster Schritt</b><p>${esc(next.text)}</p></div>${next.action}</section>`}
+    ${empty ? '' : method.tip()}
     <section class="card"><h2 class="day-head">Dein Tag</h2>
       ${work.on(now) ? `<p class="chip warn">${esc(work.on(now).label)}: ${work.describe(work.on(now))}</p>` : ''}
       ${list.length ? `<ol class="timeline">${list.map((x) => `<li class="${x.done ? 'done' : ''}" style="${colorVar(x.color)}"><span class="when">${esc(x.time)}</span>${x.courseId ? thumb(x.courseId, 'pill') : `<span class="pill" aria-hidden="true">${icon(x.icon)}</span>`}
