@@ -21,25 +21,13 @@ const calUi = {
 };
 
 /* Gespeicherte Termine, Prüfungen und Fristen (auch für die Heute-Ansicht) */
-/* Lernplan als Kalendereinträge: wird live aus dem Planer berechnet, nichts gespeichert */
+/* Im Kalender steht nur, wann ein Sprint beginnt, kein Pensum je Tag */
 function planItems() {
-  return planner.all().flatMap((p) => {
-    const c = course(p.exam.courseId);
-    if (!c) return [];
-    return p.days.map((date) => {
-      const min = Math.round(p.hoursOn(date) * 60);
-      if (!min) return null;
-      const topic = state.events.find((e) => e.prompt && e.date === date && e.course === c.id)?.title.replace(/^🎧 [^:]+: /, '');
-      const n = Math.max(1, Math.round(min / (p.exam.minPerUnit || 1)));
-      const unit = p.exam.unitLabel || 'Seiten';
-      const amount = `${n} ${n === 1 ? unit.replace(/n$/, '') : unit} · ${min < 90 ? min + ' min' : fmtNum(min / 60) + ' h'}`;
-      return { date, start: '', plan: true, cat: 'lernen', color: c.color, courseId: c.id, title: `📚 ${c.name.replace(/^(VO|UK|KU|UE) /, '')}${topic ? ': ' + topic : ''}`, location: amount };
-    }).filter(Boolean);
-  });
+  return sprint.upcoming().map((e) => ({ date: sprint.start(e), start: '', plan: true, sprint: true, cat: 'lernen', color: course(e.courseId).color, courseId: e.courseId, title: `Sprint beginnt: ${course(e.courseId).name}`, location: `Prüfung ${fmtDate(e.date)}` }));
 }
 
 function calendarItems() {
-  const items = state.events.map((e) => {
+  const items = state.events.filter((e) => !e.prompt).map((e) => {
     const cat = e.prompt ? 'podcast' : CAL_CATS[e.cat] ? e.cat : (e.source === 'ical' ? 'vorlesung' : 'privat');
     return { ...e, cat, color: e.color ?? CAL_CATS[cat][1], eventId: e.id };
   });

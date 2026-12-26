@@ -27,9 +27,6 @@ nav a[aria-current="page"] { background: var(--surface-2); color: var(--accent);
 dialog { border: 0; box-shadow: 0 30px 80px rgb(0 0 0 / .25); }
 main { margin-inline: 210px auto; width: calc(100% - 210px); }
 
-  position: relative; min-height: 250px; padding: 28px; border-radius: 28px; overflow: hidden;
-  background: #35655a center / cover no-repeat; color: #fff; align-items: flex-end; isolation: isolate;
-}
 
 a.course { padding: 0; overflow: hidden; transition: transform .15s; }
 a.course:hover { transform: translateY(-3px); }

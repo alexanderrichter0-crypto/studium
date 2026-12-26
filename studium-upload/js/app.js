@@ -2,18 +2,21 @@
 const icon = (d) => `<svg class="ic-${ICONS[d] ? d : 'x'}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[d] || `<path d="${d}"/>`}</svg>`;
 const PAGES = [
   ['today', 'Heute'],
+  ['cards', 'Karten'],
+  ['teacher', 'Lehrer'],
+  ['podcast', 'Podcast'],
   ['courses', 'Kurse'],
   ['exams', 'Prüfungen'],
-  ['cards', 'Karten'],
-  ['podcast', 'Podcast'],
   ['calendar', 'Kalender'],
   ['semester', 'Semester'],
   ['studies', 'Studium'],
 ];
+const MAIN = 4; // so viele Punkte stehen am Handy unten, der Rest unter „Mehr“
+views.more = () => `<div class="head plain"><div><h1>Mehr</h1></div></div><section class="card more-list">${PAGES.slice(MAIN).map(([p, l]) => `<a href="#${p}">${icon(p)}${l}</a>`).join('')}<a href="#" data-act="settings">${icon('settings')}Einstellungen</a></section>`;
 
 function route() {
   const [page, id] = location.hash.slice(1).split('/');
-  return { page: PAGES.some(([p]) => p === page) ? page : 'today', id };
+  return { page: page === 'more' || PAGES.some(([p]) => p === page) ? page : 'today', id };
 }
 
 let lastPage = '';
@@ -22,13 +25,14 @@ function render() {
   document.body.classList.toggle('locked', !cloud.on());
   if (!cloud.on()) return cloud.gate();
   const { page, id } = route();
-  $('#nav').innerHTML = `<div class="brand">studium</div>${PAGES.map(([p, label]) => `<a href="#${p}"${p === page ? `${p !== lastPage ? ' class="play"' : ''} aria-current="page"` : ''}>${icon(p)}<span>${label}</span></a>`).join('')}
+  $('#nav').innerHTML = `<div class="brand">studium</div>${PAGES.map(([p, label], i) => `<a href="#${p}" class="${i >= MAIN ? 'extra' : ''}${p === page && p !== lastPage ? ' play' : ''}"${p === page ? ' aria-current="page"' : ''}>${icon(p)}<span>${label}</span></a>`).join('')}
+    <a href="#more" class="mehr"${page === 'more' || PAGES.findIndex(([p]) => p === page) >= MAIN ? ' aria-current="page"' : ''}>${icon('more')}<span>Mehr</span></a>
     <a href="#" class="settings" data-act="settings" aria-label="Einstellungen">${icon('settings')}<span>Einstellungen</span></a>`;
   lastPage = page;
   const board = $('.board');
   const scroll = board?.scrollLeft;
   $('#main').innerHTML = views[page](id);
-  covers.decorate(page, id);
+  if (!$('#main .head.plain')) covers.decorate(page, id);
   if (scroll && $('.board')) $('.board').scrollLeft = scroll;
 }
 
@@ -38,20 +42,19 @@ function settingsForm() {
   for (let y = 2018; y <= new Date().getFullYear() + 1; y++) terms.push([`S${y}`, `SS ${y}`], [`W${y}`, `WS ${y}/${String(y + 1).slice(2)}`]);
   openForm({
     title: 'Einstellungen',
-    hint: 'Ruhetage und Puffer fließen in den Lernplan ein.',
+    hint: 'Wann ein Sprint beginnt, stellst du bei jeder Prüfung ein.',
     fields: [
       { key: 'name', label: 'Vorname', value: s.name },
       { key: 'startTerm', label: 'Studienbeginn', type: 'select', options: terms, value: s.startTerm },
       { key: 'targetEcts', label: 'ECTS gesamt', type: 'number', min: 1, value: s.targetEcts },
-      { key: 'hoursPerDay', label: 'Lernstunden pro Tag', type: 'number', min: 0.5, step: '0.5', value: s.hoursPerDay },
-      { key: 'buffer', label: 'Puffertage vor Prüfungen', type: 'number', min: 0, value: s.buffer },
-      { key: 'blockDays', label: 'Tage am Stück pro Fach (0 = alle täglich)', type: 'number', min: 0, value: s.blockDays ?? 2 },
-      ...WEEKDAYS.map((d, i) => ({ key: `rest${i}`, label: `Ruhetag ${d}`, type: 'checkbox', value: s.restDays.includes(i) })),
+      { key: 'sportGoal', label: 'Sport pro Woche', type: 'number', min: 1, max: 7, value: sport.goal() },
+      ...PLACES.map(([id, name]) => ({ key: `free_${id}`, label: `Freibesuche im Monat: ${name}`, type: 'number', min: 0, value: sport.limit(id), wide: true })),
+      { key: 'sound', label: 'Töne beim Lernen', type: 'checkbox', value: s.sound !== false, wide: true },
     ],
     onSave: (d) => {
       state.settings = { ...s,
-        name: d.name, startTerm: d.startTerm, targetEcts: num(d.targetEcts, 180), hoursPerDay: num(d.hoursPerDay, 4), buffer: Math.max(0, num(d.buffer)), blockDays: Math.max(0, Math.round(num(d.blockDays, 2))),
-        restDays: WEEKDAYS.map((_, i) => i).filter((i) => d[`rest${i}`]),
+        name: d.name, startTerm: d.startTerm, targetEcts: num(d.targetEcts, 180), sportGoal: num(d.sportGoal, 3), sound: d.sound,
+        ...Object.fromEntries(PLACES.map(([id]) => [`free_${id}`, Math.max(0, num(d[`free_${id}`]))])),
       };
       store.save();
     },
@@ -64,6 +67,31 @@ function settingsForm() {
 const actions = {
   settings: () => settingsForm(),
   evening: () => evening.open(),
+  'sprint-round': (id) => { const [exam, n] = id.split('|'); sprint.round(exam, Number(n)); },
+  'pick-exam': (id) => { sprint.ui.exam = id; sprint.ui.all = false; render(); },
+  tick: (id) => { const [exam, key, ...name] = id.split('|'); sprint.toggle(exam, name.join('|'), key); },
+  'chapter-cards': (id) => {
+    const [examId, ...rest] = id.split('|');
+    const e = state.exams.find((x) => x.id === examId);
+    const deck = cards.of(e.courseId).filter((c) => c.topic === rest.join('|'));
+    const open = deck.filter((c) => !sprint.knows(c));
+    study.run(study.shuffle(open.length ? open : deck).slice(0, 15), { practice: !open.length });
+  },
+  'chapters-all': () => { sprint.ui.all = !sprint.ui.all; render(); },
+  'chapter-add': (id) => sprint.chapterForm(id),
+  rewards: () => sprint.rewardForm(),
+  redeem: (id) => sprint.redeem(id),
+  'sport-done': () => sport.log(false),
+  'sport-mini': () => sport.log(true),
+  'sport-undo': () => sport.undo(),
+  'sport-other': () => { const k = Object.keys(SPORT); sport.pick = k[(k.indexOf(sport.idea().kind) + 1) % k.length]; render(); },
+  heard: (id) => { const e = state.events.find((x) => x.id === id); e.heard = !e.heard; store.save(); if (e.heard) sound.play('ok'); },
+  teacher: (id) => teacher.open(id),
+  'teacher-mode': (id) => { teacher.mode = id; render(); },
+  'teacher-quick': (text) => teacher.send(text),
+  'teacher-mic': () => teacher.listen(),
+  'teacher-say': (i) => teacher.say(teacher.chat[i].text),
+  'teacher-prompt': () => navigator.clipboard.writeText(TEACHER_PROMPT).then(() => toast('Anweisung kopiert'), () => toast('Kopieren hat nicht geklappt')),
   'card-remove': (id) => cards.remove(id),
   'card-reset': (id) => cards.reset(id),
   milestone: (date) => toast(MILESTONES.find((m) => m.date === date).info),

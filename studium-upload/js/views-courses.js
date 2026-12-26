@@ -61,27 +61,23 @@ function examForm(e = {}, courseId = '') {
   const v = { title: 'Klausur', unitLabel: 'Seiten', minPerUnit: 5, done: 0, courseId: courseId || currentCourses()[0]?.id, ...e };
   openForm({
     title: e.id ? 'Prüfung bearbeiten' : 'Neue Prüfung',
-    hint: 'Anmeldefristen stehen in u:space. Mit Stoffmenge und Minuten pro Einheit entsteht dein Lernplan.',
+    hint: 'Vor dem Sprint verlangt der Planer nichts von dir. Anmeldefristen stehen in u:space.',
     fields: [
       { key: 'courseId', label: 'Kurs', type: 'select', options: [...state.courses].sort((a, b) => a.semester - b.semester).map((c) => [c.id, c.name]), value: v.courseId, wide: true },
       { key: 'title', label: 'Bezeichnung', value: v.title, required: true },
       { key: 'date', label: 'Prüfungstermin', type: 'date', value: v.date, required: true },
       { key: 'time', label: 'Uhrzeit', type: 'time', value: v.time },
+      { key: 'sprintDays', label: 'Sprint beginnt so viele Tage vorher', type: 'number', min: 1, max: 60, value: v.date ? sprint.days(v) : v.sprintDays, wide: true },
       { key: 'room', label: 'Ort', value: v.room },
       { key: 'regStart', label: 'Anmeldung ab', type: 'date', value: v.regStart },
       { key: 'regStartTime', label: 'ab Uhrzeit', type: 'time', value: v.regStartTime },
       { key: 'regEnd', label: 'Anmeldung bis', type: 'date', value: v.regEnd },
       { key: 'regEndTime', label: 'bis Uhrzeit', type: 'time', value: v.regEndTime },
-      { key: 'units', label: 'Stoffmenge', type: 'number', min: 0, value: v.units },
-      { key: 'unitLabel', label: 'Einheit', type: 'select', options: ['Seiten', 'Folien', 'Kapitel', 'Einheiten'].map((u) => [u, u]), value: v.unitLabel },
-      { key: 'minPerUnit', label: 'Minuten pro Einheit', type: 'number', min: 0, step: '0.5', value: v.minPerUnit },
-      { key: 'done', label: 'Schon gelernt', type: 'number', min: 0, value: v.done },
       { key: 'registered', label: 'Bin angemeldet', type: 'checkbox', value: v.registered },
     ],
     onSave: (d) => {
       if (d.regStart && d.regEnd && d.regEnd < d.regStart) { toast('Anmeldeende liegt vor dem Beginn'); return false; }
-      const units = Math.max(0, num(d.units));
-      store.upsert('exams', { ...v, ...d, units, done: Math.min(units, Math.max(0, num(d.done))), minPerUnit: num(d.minPerUnit) });
+      store.upsert('exams', { ...v, ...d, sprintDays: Math.round(num(d.sprintDays)) });
     },
     onDelete: e.id ? () => { state.logs = state.logs.filter((l) => l.examId !== e.id); store.remove('exams', e.id); } : null,
   });
@@ -99,14 +95,14 @@ function regChip(e) {
 
 function examCard(e) {
   const c = course(e.courseId);
-  const plan = planner.forExam(e);
-  const pct = e.units > 0 ? (e.done || 0) / e.units : 0;
+  const pct = sprint.readiness(e);
+  const coming = e.date && e.date >= today();
   return `<article class="card" style="${colorVar(c?.color)}">
     <h3><span class="dot"></span> ${esc(c?.name || 'ohne Kurs')}</h3>
     <p class="muted small">${esc(e.title)} · ${e.date ? `${fmtDate(e.date)}${e.time ? ', ' + esc(e.time) : ''} (${relDays(e.date)})` : 'ohne Termin'}${e.room ? ' · ' + esc(e.room) : ''}</p>
     ${regChip(e)}
-    ${e.units > 0 ? `<div class="progress"><i style="width:${pct * 100}%"></i></div><p class="small muted">${fmtNum(e.done || 0)} von ${fmtNum(e.units)} ${esc(e.unitLabel)}${plan && plan.remaining ? ` · ${fmtNum(plan.perDay)} pro Lerntag (${fmtNum(plan.hoursPerDay)} h)` : ''}</p>` : '<p class="small muted">Noch keine Stoffmenge eingetragen.</p>'}
-    <div class="actions"><button data-act="edit-exam" data-id="${esc(e.id)}">Bearbeiten</button>${e.units > (e.done || 0) ? `<button data-act="log-custom" data-id="${esc(e.id)}">Fortschritt +</button>` : ''}</div></article>`;
+    ${coming ? `<div class="progress"><i style="width:${pct * 100}%"></i></div><p class="small muted">${Math.round(pct * 100)} % prüfungsreif · Sprint ${sprint.start(e) <= today() ? 'läuft' : `ab ${fmtDate(sprint.start(e))}`}</p>` : ''}
+    <div class="actions"><button data-act="edit-exam" data-id="${esc(e.id)}">Bearbeiten</button></div></article>`;
 }
 
 views.exams = () => {

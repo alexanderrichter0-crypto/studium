@@ -11,22 +11,17 @@ const cards = {
   // schwierig: zuletzt mit Nochmal/Schwer bewertet oder schon oft vergessen
   isHard: (c) => (c.lapses || 0) >= 3 || (c.hard ?? (!!c.reps && c.d > 6)),
 
-  /* Neue Karten so verteilen, dass eine Woche vor der Prüfung alle einmal dran waren */
+  /* Neue Karten auf die ersten zwei Drittel der restlichen Zeit verteilen */
   newPerDay(list, courseId) {
     const exam = this.examDate(courseId);
     const open = list.filter((c) => this.isNew(c) || c.first === today()).length;
     if (!exam) return 20;
-    return Math.max(10, Math.ceil(open / Math.max(1, diffDays(today(), exam) - 7)));
+    return Math.max(10, Math.ceil(open / Math.max(1, Math.floor(diffDays(today(), exam) * 2 / 3))));
   },
-  /* Karten folgen den Lerntagen: neue nur zum Fach und Kapitel von heute, fällige als Wiederholung nur an Lerntagen.
-     Ohne Lernplan (keine Folgen, keine Prüfung mit Stoffmenge) gilt jeden Tag alles. */
+  /* Außerhalb eines Sprints ist nichts fällig. Im Sprint gelten alle Fächer, die gerade laufen. */
   learning() {
-    const now = today();
-    const planned = state.events.some((e) => e.prompt && e.date >= now) || state.exams.some((e) => e.date > now && e.units > 0);
-    const episodes = state.events.filter((e) => e.prompt && e.date === now);
-    const subjects = new Set([...episodes.map((e) => e.course),
-      ...planner.all().filter((p) => p.quotaToday > 0 || p.loggedToday > 0).map((p) => p.exam.courseId)]);
-    return { planned, episodes, subjects, day: !planned || subjects.size > 0 };
+    const subjects = new Set(sprint.active().map((e) => e.courseId));
+    return { planned: sprint.upcoming().length > 0, episodes: [], subjects, day: !sprint.upcoming().length || subjects.size > 0 };
   },
   today(courseId) {
     const list = this.of(courseId);
@@ -286,7 +281,7 @@ E: warum`;
 
 views.cards = () => {
   const ids = [...new Set([...state.cards.map((c) => c.courseId), ...currentCourses().map((c) => c.id)])].filter(course);
-  return `<div class="head"><div><h1>Lernkarten</h1><p>Jeden Tag ein bisschen schlägt eine Nacht durchlernen</p></div>
+  return `<div class="head"><div><h1>Lernkarten</h1><p>${state.cards.filter(sprint.knows).length} sitzen, ${state.cards.filter(sprint.gold).length} davon golden</p></div>
     <div class="actions"><button class="primary" data-act="evening">Abendrunde</button>${state.cards.length ? `<button data-act="card-reset">Alles zurücksetzen</button>` : ''}</div></div>
     <div class="grid decks">${ids.map((id) => {
       const c = course(id);
@@ -295,9 +290,9 @@ views.cards = () => {
       const hard = cards.of(id).filter((x) => cards.isHard(x)).length;
       const pct = Math.round(cards.mastery(cards.of(id)) * 100);
       return `<section class="card deck" style="${colorVar(c.color)}">${thumb(id, 'cover-img')}
-        <div class="deck-body"><p class="deck-count"><b>${t.total ? n : '0'}</b><span>${t.total ? 'heute dran' : 'noch keine Karten'}</span></p>
+        <div class="deck-body"><p class="deck-count"><b>${t.total ? n : '0'}</b><span>${!t.total ? 'noch keine Karten' : t.subject ? 'heute dran' : 'Pause bis zum Sprint'}</span></p>
         <h3>${esc(c.name)}</h3><div class="progress"><i style="width:${pct}%"></i></div><p class="small muted">${t.total} Karten · ${pct} % sitzen</p>
-        <div class="actions">${n ? `<button class="primary" data-act="study" data-id="${esc(id)}">Lernen</button>` : ''}${hard ? `<button data-act="hard" data-id="${esc(id)}">Schwierige (${hard})</button>` : ''}<button data-act="deck" data-id="${esc(id)}">${t.total ? 'Alle Karten' : 'Karten anlegen'}</button>${extra.button(id)}</div></div></section>`;
+        <div class="actions">${n ? `<button class="primary" data-act="study" data-id="${esc(id)}">Lernen</button>` : t.total ? `<button data-act="practice" data-id="${esc(id)}">Freiwillig üben</button>` : ''}${hard ? `<button data-act="hard" data-id="${esc(id)}">Schwierige (${hard})</button>` : ''}<button data-act="deck" data-id="${esc(id)}">${t.total ? 'Alle Karten' : 'Karten anlegen'}</button>${extra.button(id)}</div></div></section>`;
     }).join('') || '<p class="empty">Lade zuerst deinen Studienplan.</p>'}</div>`;
 };
 document.addEventListener('input', (e) => {

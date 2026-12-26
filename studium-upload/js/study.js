@@ -22,7 +22,7 @@ const study = {
   run(queue, { practice = false, evening: eve = false } = {}) {
     this.close();
     // practice: freies Üben verändert den Wiederholungsplan nicht
-    this.s = { evening: eve, practice, queue: queue.map((c) => c.id), total: queue.length, done: 0, right: 0, answered: 0, flipped: false, history: [], again: new Set() };
+    this.s = { evening: eve, practice, queue: queue.map((c) => c.id), total: queue.length, done: 0, right: 0, answered: 0, flipped: false, history: [], again: new Set(), combo: 0, best: 0, golden: 0 };
     const el = document.createElement('div');
     el.className = 'study';
     el.setAttribute('role', 'dialog');
@@ -62,11 +62,11 @@ const study = {
     }).join('');
     el.innerHTML = `<header><button data-s="close" aria-label="Schließen">✕</button>
         <div class="progress"><i style="width:${(s.done / s.total) * 100}%"></i></div>
-        <span class="small muted">${s.done}/${s.total}</span>
+        <span class="small muted">${s.done}/${s.total}</span>${s.combo > 1 ? `<span class="streaknum" title="richtig in Folge">${s.combo}×</span>` : ''}
         <button data-s="undo" aria-label="Rückgängig"${s.history.length ? '' : ' disabled'}>↩</button><button data-s="edit" aria-label="Karte bearbeiten">✎</button></header>
-      <div class="stage"><article class="flash${s.flipped ? ' flipped' : ''}">
+      <div class="stage"><article class="flash${s.flipped ? ' flipped' : ''}${sprint.gold(card) ? ' golden' : ''}">
         <div class="flash-art" style="background-image:url('${artUrl(card.courseId)}')"></div>
-        <p class="kicker"><span>${esc(s.evening ? `${course(card.courseId).name} · ${card.topic || 'Abendrunde'}` : card.topic || course(card.courseId).name)}</span>${cards.isNew(card) ? '<em>neu</em>' : cards.isHard(card) ? '<em>schwierig</em>' : ''}${s.practice ? '<em>Übung</em>' : ''}</p>
+        <p class="kicker"><span>${esc(s.evening ? `${course(card.courseId).name} · ${card.topic || 'Abendrunde'}` : card.topic || course(card.courseId).name)}</span>${cards.isNew(card) ? '<em>neu</em>' : cards.isHard(card) ? '<em>schwierig</em>' : ''}${sprint.gold(card) ? '<em class="goldy">golden</em>' : ''}${s.practice ? '<em>Übung</em>' : ''}</p>
         <div class="front">${cards.html(card.front, isCloze && !s.flipped ? 'hide' : '')}</div>
         ${card.frontImg ? `<img class="card-img" data-img="${esc(card.frontImg)}" alt="Bild zur Frage">` : ''}
         ${!options ? '' : s.shown || s.flipped ? `<div class="options">${options}</div>` : '<p class="small muted think">Erst im Kopf beantworten, dann die Antworten ansehen.</p>'}
@@ -76,7 +76,7 @@ const study = {
       <footer>${s.flipped ? '' : `<button class="scratch" data-s="sketch">✍️ ${s.mine ? 'Neu rechnen' : 'Selbst rechnen oder zeichnen'}</button>`}${s.flipped ? `<div class="grades">${GRADES.map(([g, l]) => {
     const days = srs.interval(card, g, today(), cards.examDate(card.courseId));
     return `<button class="g${g}${s.suggest === g ? ' suggest' : ''}" data-grade="${g}"><b>${l}</b><small>${g === 1 || (g === 2 && !s.again.has(card.id)) ? 'gleich nochmal' : s.practice ? 'Übung' : (s.evening && ((card.first || today()) === today() || g === 2)) || days === 1 ? 'morgen' : srs.plan(card, g, today(), cards.examDate(card.courseId)).step > srs.LADDER.length && cards.examDate(card.courseId) ? 'vor der Prüfung' : `in ${days} Tagen`}</small></button>`;
-  }).join('')}</div>` : `<button class="primary flip" data-s="flip">${!s.options ? 'Umdrehen' : s.shown ? 'Antwort prüfen' : 'Antworten zeigen'}</button>`}</footer>`;
+  }).join('')}</div><button class="scratch" data-s="ask">Versteh ich nicht, Lehrer fragen</button>` : `<button class="primary flip" data-s="flip">${!s.options ? 'Umdrehen' : s.shown ? 'Antwort prüfen' : 'Antworten zeigen'}</button>`}</footer>`;
     this.swipe($('.flash', el));
     pics.paint(el);
   },
@@ -112,7 +112,8 @@ const study = {
     const s = this.s;
     const card = this.card();
     if (!card || !s.flipped) return;
-    s.history.push({ card: { ...card }, queue: [...s.queue], done: s.done, right: s.right, answered: s.answered, again: new Set(s.again), logged: !s.practice });
+    s.history.push({ card: { ...card }, queue: [...s.queue], done: s.done, right: s.right, answered: s.answered, again: new Set(s.again), logged: !s.practice, combo: s.combo });
+    let gold = false;
     const seen = s.again.has(card.id);
     // Nochmal kommt immer wieder, Schwer einmal in derselben Runde
     const repeat = g === 1 || (g === 2 && !seen);
@@ -128,19 +129,39 @@ const study = {
       // Abendrunde: neuer und wackliger Stoff kommt nach dem Schlafen gleich morgen noch einmal
       if (s.evening) { next.eve = today(); if (next.first === today() || g < 3) next.due = addDays(today(), 1); if (next.first === today()) next.step = 0; }
       state.cards[state.cards.indexOf(card)] = next;
+      gold = sprint.gold(next) && !sprint.gold(card);
       this.log(1);
     }
+    s.combo = g >= 3 ? s.combo + 1 : 0;
+    s.best = Math.max(s.best, s.combo);
+    if (gold) s.golden++;
     this.show();
+    this.cheer(g, gold);
   },
   undo() {
     const s = this.s;
     const last = s?.history.pop();
     if (!last) return;
-    Object.assign(s, { queue: last.queue, done: last.done, right: last.right, answered: last.answered, again: last.again });
+    Object.assign(s, { queue: last.queue, done: last.done, right: last.right, answered: last.answered, again: last.again, combo: last.combo });
     const i = state.cards.findIndex((c) => c.id === last.card.id);
     if (i >= 0) state.cards[i] = last.card;
     if (last.logged) this.log(-1);
     this.show();
+  },
+  /* Rückmeldung nach jeder guten Antwort: Ton, Combo alle fünf, goldene Karte */
+  cheer(g, gold) {
+    const el = $('.study');
+    const s = this.s;
+    if (!el || !s || g < 3) return;
+    const big = s.combo > 0 && s.combo % 5 === 0;
+    const lines = { 5: '5 in Folge, läuft!', 10: '10 in Folge, wer bist du?', 15: '15 in Folge, unaufhaltsam!', 20: '20 in Folge, Prüfung, zieh dich warm an!' };
+    const text = gold ? 'Goldene Karte! Die sitzt wirklich.' : big ? lines[s.combo] || `${s.combo} in Folge!` : '';
+    sound.play(gold ? 'gold' : big ? 'combo' : 'ok');
+    if (!text) return;
+    el.insertAdjacentHTML('beforeend', `<div class="combo${gold ? ' goldy' : ''}" role="status">${text}</div>`);
+    const note = el.lastElementChild;
+    setTimeout(() => note.remove(), 1700);
+    if (big) fun.confetti(innerWidth / 2, 120, 24 + s.combo * 2);
   },
   /* Zählt für Serie und Abzeichen: ein Eintrag pro Tag */
   log(n) {
@@ -153,11 +174,13 @@ const study = {
   finish() {
     const s = this.s;
     const rate = s.answered ? Math.round((s.right / s.answered) * 100) : 0;
-    const n = planner.streak();
+    const known = state.cards.filter(sprint.knows).length;
     this.close();
+    if (!s.practice && sprint.celebrate()) return render();
+    sound.play('combo');
     fun.party({
       icon: '🎉', title: s.evening ? `Abendrunde fertig: ${s.total} Karten` : `${s.total} Karten geschafft!`,
-      text: `${rate} % gewusst.${!s.practice && n > 1 ? ` ${n} Tage in Folge.` : ''}`,
+      text: `${rate >= 50 ? `${rate} % gewusst` : 'Dranbleiben zählt mehr als die Quote'}${s.best > 2 ? `, beste Serie ${s.best}` : ''}${s.golden ? `, ${s.golden} neu golden` : ''}. Insgesamt sitzen schon ${known} Karten. So viel weißt du bereits!`,
     });
     render();
   },
@@ -208,6 +231,7 @@ document.addEventListener('click', (e) => {
   else if (b.dataset.s === 'flip') study.flip();
   else if (b.dataset.s === 'sketch') study.scratch();
   else if (b.dataset.s === 'undo') study.undo();
+  else if (b.dataset.s === 'ask') { const c = study.card(); study.close(); teacher.open(c.courseId, c); }
   else if (b.dataset.s === 'edit') cards.form(study.card(), study.card().courseId);
   else if (b.dataset.s === 'close') { study.close(); render(); }
 });

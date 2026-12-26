@@ -49,8 +49,7 @@ const fun = {
   afterLog() {
     const plans = planner.all().filter((p) => p.quotaToday > 0 || p.loggedToday > 0);
     if (!plans.length || plans.some((p) => p.openToday > 0)) return;
-    const n = planner.streak();
-    this.party({ icon: '🔥', title: 'Tagesziel geschafft!', text: n > 1 ? `${n} Tage in Folge. Du bist richtig dran.` : 'Der erste Tag deiner Serie. Morgen wieder?' });
+    this.party({ icon: '🔥', title: 'Tagesziel geschafft!', text: 'Gut gemacht. Mehr muss heute nicht sein.' });
   },
 
   bestStreak() {
