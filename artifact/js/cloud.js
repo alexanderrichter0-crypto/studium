@@ -2,8 +2,8 @@
 /* Speichern im Claude-Konto (Datenbank dieser Seite, privater Bereich je Person).
    Die Daten liegen in Paketen („buckets“), weil ein Dokument höchstens 256 KB haben darf.
    Zusammengeführt wird je Eintrag gegen den zuletzt gemeinsamen Stand, damit Handy und PC sich nichts überschreiben. */
-const LISTS = ['courses', 'exams', 'events', 'logs', 'work', 'cards', 'files', 'sport', 'chats'];
-const BUCKETS = { courses: 2, exams: 2, events: 24, logs: 6, work: 1, cards: 48, files: 6, sport: 2, chats: 8 };
+const LISTS = ['courses', 'exams', 'events', 'logs', 'work', 'cards', 'files', 'sport', 'chats', 'recipes'];
+const BUCKETS = { courses: 2, exams: 2, events: 24, logs: 6, work: 1, cards: 48, files: 6, sport: 2, chats: 8, recipes: 4 };
 const BASE_KEY = 'study.base';
 
 /* Dienste der Claude-Seite; null heißt: hier nicht verfügbar */

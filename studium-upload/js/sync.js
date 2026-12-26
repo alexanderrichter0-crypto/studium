@@ -2,7 +2,7 @@
 /* Login und Abgleich mit Supabase.
    Zusammengeführt wird je Eintrag gegen den zuletzt gemeinsamen Stand: Wer etwas geändert hat, gewinnt;
    haben beide Geräte denselben Eintrag geändert, gewinnt das Gerät, das gerade abgleicht. */
-const LISTS = ['courses', 'exams', 'events', 'logs', 'work', 'cards', 'files', 'sport'];
+const LISTS = ['courses', 'exams', 'events', 'logs', 'work', 'cards', 'files', 'sport', 'recipes'];
 const SESSION_KEY = 'study.session';
 const BASE_KEY = 'study.base';
 

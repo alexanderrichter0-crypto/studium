@@ -2,14 +2,14 @@
 /* Einzige Stelle, die Daten liest und schreibt. Hier wird später die Synchronisierung angebunden. */
 const STORE_KEY = 'study.v1';
 const emptyState = () => ({
-  courses: [], exams: [], events: [], logs: [], work: [], cards: [], files: [], sport: [],
+  courses: [], exams: [], events: [], logs: [], work: [], cards: [], recipes: [], files: [], sport: [],
   settings: { name: '', startTerm: 'S2026', targetEcts: 180, hoursPerDay: 4, restDays: [6], buffer: 2 },
 });
 
 function normalize(raw) {
   const base = emptyState();
   if (!raw || typeof raw !== 'object') return base;
-  for (const key of ['courses', 'exams', 'events', 'logs', 'work', 'cards', 'files', 'sport']) if (Array.isArray(raw[key])) base[key] = raw[key];
+  for (const key of ['courses', 'exams', 'events', 'logs', 'work', 'cards', 'recipes', 'files', 'sport']) if (Array.isArray(raw[key])) base[key] = raw[key];
   Object.assign(base.settings, raw.settings || {});
   return base;
 }

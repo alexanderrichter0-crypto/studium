@@ -27,6 +27,7 @@ function render() {
   document.body.classList.toggle('locked', !cloud.on());
   if (!cloud.on()) return cloud.gate();
   const { page, id } = route();
+  document.body.dataset.page = page;
   $('#nav').innerHTML = `<div class="brand">studium</div>${PAGES.map(([p, label], i) => `<a href="#${p}" class="${i >= MAIN ? 'extra' : ''}${p === page && p !== lastPage ? ' play' : ''}"${p === page ? ' aria-current="page"' : ''}>${icon(p)}<span>${label}</span></a>`).join('')}
     <a href="#more" class="mehr"${page === 'more' || PAGES.findIndex(([p]) => p === page) >= MAIN ? ' aria-current="page"' : ''}>${icon('more')}<span>Mehr</span></a>
     ${theme.nav()}
