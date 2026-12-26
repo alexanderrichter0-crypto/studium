@@ -101,6 +101,7 @@ const mocks = {
     const tasks = this.tasks();
     const wrong = r.done ? tasks.filter((t) => this.right(t) === false).length : 0;
     const top = $('.sheet-body', el)?.scrollTop || 0;
+    el.style.setProperty('--mood', r.done ? tasks.filter((t) => this.right(t)).length / tasks.length : 0);
     el.innerHTML = `<header><button data-m="close" aria-label="Schließen">✕</button><b>${esc(`${course(this.exam().courseId).name}: ${r.name}`)}</b>${r.done ? '' : `<span class="clock${r.left < 0 ? ' late' : ''}">${this.clock()}</span>`}</header>
       <div class="sheet-body"><div class="sheet-in">${r.done ? `<div class="mock-result">${this.result(tasks)}</div>` : ''}${tasks.map((t, i) => this.task(t, i)).join('')}</div></div>
       <footer>${r.done ? `<button class="primary" data-m="${wrong ? 'practice' : 'close'}">${wrong ? `${wrong} Fehler üben` : 'Fertig'}</button>` : `<button class="primary" data-m="submit">${this.label(tasks)}</button>`}</footer>`;

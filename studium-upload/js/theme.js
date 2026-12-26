@@ -10,6 +10,15 @@ const theme = {
     const t = this.wanted();
     if (t && root.dataset.theme !== t) root.dataset.theme = t;
     if (!t && root.dataset.theme) delete root.dataset.theme;
+    document.body.dataset.stage = this.stage();
+  },
+  /* Landschaft hinter der Seite: in der freien Zeit blüht alles, im Sprint klart es mit dem Fortschritt auf */
+  stage() {
+    const list = sprint.active();
+    const exam = list.find((e) => e.id === sprint.ui.exam) || list[0];
+    if (!exam) return 3;
+    const ready = sprint.readiness(exam);
+    return ready < 0.25 ? 1 : ready < 0.75 ? 2 : 3;
   },
   nav() {
     const dark = this.dark();

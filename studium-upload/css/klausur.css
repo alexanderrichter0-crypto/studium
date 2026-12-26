@@ -13,10 +13,24 @@
 .mode .grow { flex: 1; }
 @media (max-width: 760px) { nav .mode-btn { display: none; } }
 
-/* Die Lernrunde beginnt im Nebel und wird mit jeder Karte wärmer */
-.study { isolation: isolate; }
-.study::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: calc(.15 + var(--mood, 0) * .85); transition: opacity 1.2s;
-  background: radial-gradient(90% 55% at 78% 100%, rgb(255 122 60 / .30), transparent 70%), radial-gradient(80% 50% at 15% 100%, rgb(240 170 180 / .28), transparent 70%); }
+/* Landschaft: vom Nebel (1) über den Sonnenaufgang (2) zur Blüte (3), nachts mit Mond und Laternen */
+:root { --w1: url('../img/bg/hell-1.jpg'); --w2: url('../img/bg/hell-2.jpg'); --w3: url('../img/bg/hell-3.jpg'); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --w1: url('../img/bg/dunkel-1.jpg'); --w2: url('../img/bg/dunkel-2.jpg'); --w3: url('../img/bg/dunkel-3.jpg'); } }
+:root[data-theme="dark"] { --w1: url('../img/bg/dunkel-1.jpg'); --w2: url('../img/bg/dunkel-2.jpg'); --w3: url('../img/bg/dunkel-3.jpg'); }
+body::before, .study, .study::before, .study::after { background-repeat: no-repeat; background-size: cover; background-position: 50% 100%; }
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background-image: var(--w1); }
+body[data-stage="2"]::before { background-image: var(--w2); }
+body[data-stage="3"]::before { background-image: var(--w3); }
+/* In der Lernrunde liegen alle drei übereinander und blenden mit jeder Karte weiter */
+.study { isolation: isolate; background-image: var(--w1); }
+.study::before, .study::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; transition: opacity 1.2s; }
+.study::before { background-image: var(--w2); opacity: calc(var(--mood, 0) * 2); }
+.study::after { background-image: var(--w3); opacity: calc(var(--mood, 0) * 2 - 1); }
+.study .scratch, .study header button { background: var(--surface); }
+/* Hochformat: Landschaft als Streifen unten, damit Baum und Sonne zu sehen sind */
+@media (max-aspect-ratio: 1/1) {
+  body::before, .study, .study::before, .study::after { background-size: auto 40%; background-position: 50% 100%; }
+}
 
 /* Probeprüfungen */
 .mocks { margin-top: 12px; }
@@ -42,4 +56,4 @@
 .result b { font-size: 3.4rem; font-weight: 400; letter-spacing: -.05em; line-height: 1; }
 .study.mock footer { width: min(760px, 100%); padding-top: 10px; }
 .study.mock footer .primary { width: 100%; min-height: 56px; }
-@media (prefers-reduced-motion: reduce) { .study::before { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .study::before, .study::after { transition: none; } }
