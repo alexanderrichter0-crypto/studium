@@ -94,7 +94,7 @@ views.teacher = () => {
   const exam = sprint.upcoming().find((e) => e.courseId === teacher.course);
   const open = exam ? sprint.chapters(exam).filter((c) => !c.done) : [];
   setTimeout(() => teacher.draw(), 0);
-  return `<div class="head plain"><div><h1>Lehrer</h1><p>Gibt dir Tipps statt fertiger Lösungen, außer du willst sie.</p></div></div>
+  return `<div class="head plain with-pic">${pic('eule')}<div><h1>Lehrer</h1><p>Gibt dir Tipps statt fertiger Lösungen, außer du willst sie.</p></div></div>
     <div class="teacher-wrap"><section class="card talk"><div class="talk-top"><select data-teacher-course aria-label="Fach">${list.map((id) => `<option value="${esc(id)}"${id === teacher.course ? ' selected' : ''}>${esc(course(id).name)}</option>`).join('')}</select>
         <div class="segmented" role="group" aria-label="Art der Hilfe">${TEACHER_MODES.map(([k, l]) => `<button data-act="teacher-mode" data-id="${k}" aria-pressed="${teacher.mode === k}">${l}</button>`).join('')}</div></div>
       <div id="chat" aria-live="polite">${teacher.bubbles()}</div>

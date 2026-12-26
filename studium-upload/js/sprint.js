@@ -58,7 +58,7 @@ const sprint = {
       store.save();
       sound.play('chapter');
       const left = this.chapters(e).filter((c) => !c.done).length;
-      fun.party({ icon: '⛩️', title: 'Kapitel geschafft!', text: `${fresh.map((c) => c.name).join(', ')}. ${left ? `Noch ${left} bis zur Prüfung.` : 'Das war das letzte!'} +1 Punkt für deine Belohnung.` });
+      fun.party({ icon: pic('torii'), title: 'Kapitel geschafft!', text: `${fresh.map((c) => c.name).join(', ')}. ${left ? `Noch ${left} bis zur Prüfung.` : 'Das war das letzte!'} +1 Punkt für deine Belohnung.` });
       return true;
     }
     return false;
@@ -86,8 +86,9 @@ const sprint = {
     state.settings.rewardSpent = num(state.settings.rewardSpent) + r.cost;
     store.save();
     sound.play('chapter');
-    fun.party({ icon: '🍵', title: 'Gönn dir!', text: `${r.name}. Das hast du dir wirklich verdient.` });
+    fun.party({ icon: pic(this.rewardPic(r.name)), title: 'Gönn dir!', text: `${r.name}. Das hast du dir wirklich verdient.` });
   },
+  rewardPic(name) { return /steak|grill|burger/i.test(name) ? 'steak' : /chill|frei|pause|schlaf|nichts/i.test(name) ? 'matte' : 'tee'; },
   rewardForm() {
     const list = this.rewards();
     openForm({
@@ -105,7 +106,7 @@ const sprint = {
   rewardCard() {
     const have = this.points();
     return `<section class="card"><h2 class="day-head small-head">Belohnung</h2><p class="muted small">${have} ${have === 1 ? 'Punkt' : 'Punkte'} gespart. Jedes Kapitel gibt einen.</p>
-      ${this.rewards().map((r) => `<div class="reward"><span class="grow"><b>${esc(r.name)}</b><span class="progress"><i style="width:${Math.min(100, Math.max(0, have) / r.cost * 100)}%"></i></span></span>
+      ${this.rewards().map((r) => `<div class="reward">${pic(this.rewardPic(r.name), 'small')}<span class="grow"><b>${esc(r.name)}</b><span class="progress"><i style="width:${Math.min(100, Math.max(0, have) / r.cost * 100)}%"></i></span></span>
         ${have >= r.cost ? `<button class="primary" data-act="redeem" data-id="${esc(r.id)}">Einlösen</button>` : `<small class="muted">noch ${r.cost - have}</small>`}</div>`).join('')}
       <button data-act="rewards">Ändern</button></section>`;
   },
@@ -198,11 +199,11 @@ function nudge() {
   const inSprint = sprint.active().length > 0;
   const job = work.on(today());
   const episode = podcastNext();
-  if (hour >= 8 && hour < 10 && episode) return { title: 'Hunderunde?', text: `Nimm die Folge „${podcastTitle(episode)}“ mit.`, action: `<button data-act="goto-podcast" data-id="${esc(episode.id)}">Zur Folge</button>` };
+  if (hour >= 8 && hour < 10 && episode) return { img: 'hund', title: 'Hunderunde?', text: `Nimm die Folge „${podcastTitle(episode)}“ mit.`, action: `<button data-act="goto-podcast" data-id="${esc(episode.id)}">Zur Folge</button>` };
   if (!inSprint) return null;
   if (job && hour < 17) return { title: 'Arbeitstag', text: 'Tagsüber musst du nichts lernen. Heute Abend reicht eine Runde.', action: '' };
   if (!job && hour < 13) return { title: 'Freier Tag', text: 'Gegen 14 Uhr eine Runde, dann Sport, abends vielleicht noch ein bisschen.', action: '' };
-  if (hour >= 18) return { title: 'Deine beste Zeit', text: 'Eine Runde von 45 Minuten, danach ist Schluss, wenn du willst.', action: '' };
+  if (hour >= 18) return { img: 'laterne', title: 'Deine beste Zeit', text: 'Eine Runde von 45 Minuten, danach ist Schluss, wenn du willst.', action: '' };
   return null;
 }
 
@@ -224,7 +225,7 @@ views.today = () => {
   ${active.length > 1 ? `<div class="segmented exam-pick mb" role="group" aria-label="Prüfung wählen">${active.map((e) => `<button data-act="pick-exam" data-id="${esc(e.id)}" aria-pressed="${e === exam}">${esc(course(e.courseId).name)}</button>`).join('')}</div>` : ''}
   ${exam ? sprint.hero(exam) : sprint.free(upcoming)}
   ${exam && mocks.hot(exam) ? mocks.section(exam) : ''}
-  ${tip ? `<section class="hint mb"><span class="grow"><b>${tip.title}</b> ${esc(tip.text)}</span>${tip.action}</section>` : ''}
+  ${tip ? `<section class="hint mb">${tip.img ? pic(tip.img, 'small') : ''}<span class="grow"><b>${tip.title}</b> ${esc(tip.text)}</span>${tip.action}</section>` : ''}
   <div class="split"><div class="stack">
     ${exam ? sprint.checklist(exam) : ''}
     ${exam && !mocks.hot(exam) ? mocks.section(exam) : ''}
@@ -235,6 +236,6 @@ views.today = () => {
     ${sprint.proud()}
     ${sprint.rewardCard()}
     ${events.length ? `<section class="card"><h2 class="day-head small-head">Heute im Kalender</h2>${events.map((i) => `<div class="row"><span class="grow">${esc(i.title)}</span><span class="small muted">${esc([i.start, i.location].filter(Boolean).join(' · '))}</span></div>`).join('')}</section>` : ''}
-    <section class="card"><h2 class="day-head small-head">Termine</h2>${deadlines().slice(0, 4).map((d) => `<div class="due" style="${colorVar(d.c?.color)}">${dateBlock(d.date)}<span class="grow"><b>${esc(d.what)}</b><small>${esc(d.c?.name || d.name)}</small></span><span class="count">${relDays(d.date)}</span></div>`).join('') || '<p class="empty">Keine Fristen.</p>'}</section>
+    <section class="card"><h2 class="day-head small-head">Termine</h2>${deadlines().slice(0, 4).map((d) => `<div class="due" style="${colorVar(d.c?.color)}">${dateBlock(d.date)}<span class="grow"><b>${esc(d.what)}</b><small>${esc(d.c?.name || d.name)}</small></span><span class="count">${relDays(d.date)}</span></div>`).join('') || emptyPic('katze', 'Keine Fristen.')}</section>
   </div></div>`;
 };

@@ -1,9 +1,9 @@
 'use strict';
 /* Sport: grobe Idee für heute, Freibesuche im Monat, jede Woche ein neuer Anfang. Verpasstes wird nirgends angezeigt. */
 const SPORT = {
-  ausdauer: { name: 'Ausdauer', text: 'Etwas Rad oder Laufen, danach schwimmen, falls der Pool offen ist.', place: 'holmes', listen: true },
-  kraft: { name: 'Hanteln', text: 'Fünf Übungen, je drei Sätze. Kein Plan im Kopf nötig.', place: 'holmes2', listen: false },
-  schwimmen: { name: 'Schwimmen', text: 'Ein paar Bahnen in deinem Tempo, Pausen am Rand zählen mit.', place: 'bad', listen: false },
+  ausdauer: { name: 'Ausdauer', pic: 'rad', text: 'Etwas Rad oder Laufen, danach schwimmen, falls der Pool offen ist.', place: 'holmes', listen: true },
+  kraft: { name: 'Hanteln', pic: 'hanteln', text: 'Fünf Übungen, je drei Sätze. Kein Plan im Kopf nötig.', place: 'holmes2', listen: false },
+  schwimmen: { name: 'Schwimmen', pic: 'schwimmen', text: 'Ein paar Bahnen in deinem Tempo, Pausen am Rand zählen mit.', place: 'bad', listen: false },
 };
 const PLACES = [['holmes', 'Holmes Place, Gym und Pool', 4], ['bad', 'Schwimmbad', 4], ['holmes2', 'Holmes Place, Hanteln und kleiner Pool', 0]];
 
@@ -38,7 +38,7 @@ const sport = {
     const n = this.week().length;
     const idea = this.idea();
     const episode = podcastNext();
-    return `<section class="card"><h2 class="day-head">Sport</h2>
+    return `<section class="card has-pic">${pic(SPORT[done ? state.sport.find((s) => s.date === today()).kind : idea.kind]?.pic || 'hanteln', 'corner')}<h2 class="day-head">Sport</h2>
       <div class="sport-week" role="img" aria-label="${n} von ${this.goal()} Einheiten diese Woche">${Array.from({ length: Math.max(this.goal(), n) }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}<span>${n} von ${this.goal()} diese Woche</span></div>
       ${done ? '<p><b>Heute warst du dran.</b> Der Rest des Tages gehört dir.</p><button data-act="sport-undo">Doch nicht</button>'
     : `<h3 class="sport-title">Idee für heute: ${idea.name}</h3><p>${idea.text} ${idea.mood}</p>

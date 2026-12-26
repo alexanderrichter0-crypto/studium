@@ -57,3 +57,18 @@ body[data-stage="3"]::before { background-image: var(--w3); }
 .study.mock footer { width: min(760px, 100%); padding-top: 10px; }
 .study.mock footer .primary { width: 100%; min-height: 56px; }
 @media (prefers-reduced-motion: reduce) { .study::before, .study::after { transition: none; } }
+
+/* Kleine Tuschebilder: höchstens eines je Karte */
+.pic { display: block; width: 72px; height: 72px; flex: none; border-radius: 50%; object-fit: cover; }
+.pic.small { width: 48px; height: 48px; }
+.pic.corner { position: absolute; top: 12px; right: 16px; width: 52px; height: 52px; }
+.has-pic { position: relative; }
+.has-pic > h2 { padding-right: 68px; min-height: 40px; }
+:root[data-theme="dark"] .pic { filter: brightness(.9); }
+.party .big-icon { animation: none; }
+.party .pic { width: 132px; height: 132px; margin: 0 auto 6px; }
+.empty-pic { display: grid; place-items: center; padding-top: 8px; }
+.empty-pic + .empty { text-align: center; }
+.empty-pic .pic, .gate .pic { width: 104px; height: 104px; margin: 0 auto; }
+.head.with-pic { display: flex; flex-wrap: nowrap; align-items: center; justify-content: flex-start; gap: 16px; }
+.combo:has(.pic) { display: flex; align-items: center; gap: 10px; }

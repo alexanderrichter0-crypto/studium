@@ -349,7 +349,7 @@ views.teacher = () => {
   const open = exam ? sprint.chapters(exam).filter((k) => !k.done) : [];
   const quick = c ? ['Noch ein Tipp', 'Erklär es einfacher', 'Ich hänge fest', 'Rechne es mir vor'] : ['Was ist heute sinnvoll?', 'Trag eine Prüfung ein', 'Leg einen Kurs an'];
   setTimeout(() => teacher.down(), 0);
-  return `<div class="head plain"><div><h1>Lehrer</h1><p>${c ? 'Gibt dir Tipps statt fertiger Lösungen, außer du willst sie.' : 'Hilft beim Planen und trägt für dich ein.'}</p></div></div>
+  return `<div class="head plain with-pic">${pic('eule')}<div><h1>Lehrer</h1><p>${c ? 'Gibt dir Tipps statt fertiger Lösungen, außer du willst sie.' : 'Hilft beim Planen und trägt für dich ein.'}</p></div></div>
     <div class="teacher-wrap"><section class="card talk"><div class="talk-top"><select data-teacher-course aria-label="Fach"><option value="">Mein Planer</option>${list.map((id) => `<option value="${esc(id)}"${id === teacher.course ? ' selected' : ''}>${esc(course(id).name)}</option>`).join('')}</select>
         ${c ? `<div class="segmented" role="group" aria-label="Art der Hilfe">${TEACHER_MODES.map(([k, l]) => `<button data-act="teacher-mode" data-id="${k}" aria-pressed="${teacher.mode === k}">${l}</button>`).join('')}</div>` : ''}</div>
       <div id="chat" aria-live="polite">${teacher.bubbles()}</div>

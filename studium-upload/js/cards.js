@@ -269,7 +269,7 @@ E: warum`;
           <button data-act="practice" data-id="${esc(courseId)}">Alle üben</button>${list.length ? `<button data-act="card-reset" data-id="${esc(courseId)}">Zurücksetzen</button><button data-act="card-remove" data-id="${esc(courseId)}">Karten löschen</button>` : ''}${hard ? `<button data-act="hard" data-id="${esc(courseId)}">Schwierige (${hard})</button>` : ''}</div></section>` : ''}
       <section class="card"><div class="actions" style="margin-bottom:12px">${extra.button(courseId)}<button class="primary" data-act="card-import" data-id="${esc(courseId)}">✨ Mit KI</button><button data-act="card-add" data-id="${esc(courseId)}">+ Selbst schreiben</button></div>
         ${list.length ? `<input type="search" data-card-search placeholder="Karten durchsuchen" aria-label="Karten durchsuchen" value="${esc(cardsUi.search)}"><div id="card-list">${this.rows(courseId)}</div>`
-    : '<p class="empty">Noch keine Karten. Lass sie dir von einer KI aus deinem Skript erstellen oder schreib sie selbst.</p>'}</section>`;
+    : `<div class="empty-pic">${pic('pinsel')}</div><p class="empty">Noch keine Karten. Lass sie dir von einer KI aus deinem Skript erstellen oder schreib sie selbst.</p>`}</section>`;
   },
   rows(courseId) {
     const q = cardsUi.search.trim().toLowerCase();

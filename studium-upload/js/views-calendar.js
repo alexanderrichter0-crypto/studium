@@ -173,7 +173,7 @@ function monthGrid(all) {
         <span class="dots">${list.slice(0, 3).map((i) => `<span class="dot" style="${colorVar(i.color)}"></span>`).join('')}</span></button>`;
     }).join('')}</div>
     <h2 class="day-title">${fmtDate(calUi.selected, { weekday: 'long', day: 'numeric', month: 'long' })}</h2>
-    <div class="day-list">${itemsFor(calUi.selected, all).map((i) => calBlock(i, '', 'flat')).join('') || '<p class="empty">Keine Einträge.</p>'}</div>`;
+    <div class="day-list">${itemsFor(calUi.selected, all).map((i) => calBlock(i, '', 'flat')).join('') || emptyPic('katze', 'Keine Einträge.')}</div>`;
 }
 
 function calTitle() {

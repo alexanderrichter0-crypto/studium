@@ -38,7 +38,7 @@ const fun = {
     const total = num(state.settings.targetEcts, 180) || 180;
     const now = passedEcts();
     this.party({
-      icon: '🎓', title: 'Bestanden!',
+      icon: pic('geschafft'), title: 'Bestanden!',
       text: `${c.name} ist geschafft. +${fmtNum(num(c.ects))} ECTS${c.grade ? `, Note ${c.grade}` : ''}.`,
       from: Math.max(0, (now - num(c.ects)) / total * 100), to: Math.min(100, now / total * 100),
       label: now >= total ? 'Studium abgeschlossen!' : `${fmtNum(now)} von ${total} ECTS, noch ${fmtNum(total - now)}`,
@@ -49,7 +49,7 @@ const fun = {
   afterLog() {
     const plans = planner.all().filter((p) => p.quotaToday > 0 || p.loggedToday > 0);
     if (!plans.length || plans.some((p) => p.openToday > 0)) return;
-    this.party({ icon: '🔥', title: 'Tagesziel geschafft!', text: 'Gut gemacht. Mehr muss heute nicht sein.' });
+    this.party({ icon: pic('feuer'), title: 'Tagesziel geschafft!', text: 'Gut gemacht. Mehr muss heute nicht sein.' });
   },
 
   bestStreak() {

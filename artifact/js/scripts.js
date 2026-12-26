@@ -198,7 +198,7 @@ function renderFiles() {
       ${!isPdf(f) ? '' : f.outline?.length ? `<details${list.length === 1 ? ' open' : ''}><summary>${f.outline.length} Kapitel</summary>${f.outline.map((k, i) => `<div class="part"><div class="grow"><b>${esc(k.name)}</b><small>Seite ${k.von}${k.bis > k.von ? ` bis ${k.bis}` : ''}</small><p>${esc(k.kurz)}</p></div>
         <div class="actions"><button data-act="script-open" data-id="${esc(f.id)}|${k.von}">Lesen</button><button data-act="part-explain" data-id="${esc(f.id)}|${i}">Erklären</button><button data-act="part-cards" data-id="${esc(f.id)}|${i}">Karten machen</button></div></div>`).join('')}
         <div class="actions"><button class="primary" data-act="parts-take" data-id="${esc(f.id)}">Kapitel übernehmen</button><button data-act="script-read" data-id="${esc(f.id)}">Neu lesen</button></div></details>`
-    : `<div class="actions"><button class="primary" data-act="script-read" data-id="${esc(f.id)}">Von Claude lesen lassen</button><span class="small muted">Findet die Kapitel. Danach macht er dir Karten daraus.</span></div>`}</div>`).join('') || '<p class="empty">Noch kein Skript da.</p>';
+    : `<div class="actions"><button class="primary" data-act="script-read" data-id="${esc(f.id)}">Von Claude lesen lassen</button><span class="small muted">Findet die Kapitel. Danach macht er dir Karten daraus.</span></div>`}</div>`).join('') || emptyPic('korb', 'Noch kein Skript da.');
 }
 document.addEventListener('change', async (e) => {
   if (!e.target.matches('[data-script]')) return;

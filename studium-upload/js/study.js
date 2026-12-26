@@ -158,7 +158,7 @@ const study = {
     const text = gold ? 'Goldene Karte! Die sitzt wirklich.' : big ? lines[s.combo] || `${s.combo} in Folge!` : '';
     sound.play(gold ? 'gold' : big ? 'combo' : 'ok');
     if (!text) return;
-    el.insertAdjacentHTML('beforeend', `<div class="combo${gold ? ' goldy' : ''}" role="status">${text}</div>`);
+    el.insertAdjacentHTML('beforeend', `<div class="combo${gold ? ' goldy' : ''}" role="status">${gold ? pic('gold', 'small') : ''}${text}</div>`);
     const note = el.lastElementChild;
     setTimeout(() => note.remove(), 1700);
     if (big) fun.confetti(innerWidth / 2, 120, 24 + s.combo * 2);
@@ -179,7 +179,7 @@ const study = {
     if (!s.practice && sprint.celebrate()) return render();
     sound.play('combo');
     fun.party({
-      icon: '🎉', title: s.evening ? `Abendrunde fertig: ${s.total} Karten` : `${s.total} Karten geschafft!`,
+      icon: pic(s.evening ? 'laterne' : 'karten'), title: s.evening ? `Abendrunde fertig: ${s.total} Karten` : `${s.total} Karten geschafft!`,
       text: `${rate >= 50 ? `${rate} % gewusst` : 'Dranbleiben zählt mehr als die Quote'}${s.best > 2 ? `, beste Serie ${s.best}` : ''}${s.golden ? `, ${s.golden} neu golden` : ''}. Insgesamt sitzen schon ${known} Karten. So viel weißt du bereits!`,
     });
     render();

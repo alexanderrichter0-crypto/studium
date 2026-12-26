@@ -37,7 +37,7 @@ views.podcast = () => {
     ${next ? `<section class="card episode mb"><div class="episode-art" style="background-image:url('${artUrl(next.course)}')"></div><div class="episode-body">
       <p class="muted">Als Nächstes</p><h2>${esc(podcastTitle(next))}</h2><p>Am Anfang kommen zwei Fragen. Am Ende weißt du die Antwort.</p>
       <div class="actions">${audio ? `<button class="primary" data-act="goto-course" data-id="${esc(next.course)}|audio">Anhören</button>` : `<button class="primary" data-act="copy-prompt" data-id="${esc(next.id)}:prompt">Prompt für NotebookLM kopieren</button><button data-act="goto-course" data-id="${esc(next.course)}|audio">Audio hochladen</button>`}
-      <button data-act="heard" data-id="${esc(next.id)}">Gehört</button></div></div></section>` : '<section class="card mb"><p class="empty">Keine offene Folge. Genieß die Ruhe.</p></section>'}
+      <button data-act="heard" data-id="${esc(next.id)}">Gehört</button></div></div></section>` : `<section class="card mb"><div class="empty-pic">${pic('hund')}</div><p class="empty">Keine offene Folge. Genieß die Ruhe.</p></section>`}
     ${podcastList('Noch offen', all.filter((e) => !e.heard && e !== next))}
     ${podcastList('Schon gehört', all.filter((e) => e.heard))}`;
 };

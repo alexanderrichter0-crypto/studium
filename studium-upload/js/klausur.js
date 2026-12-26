@@ -32,7 +32,7 @@ const mocks = {
     const rows = this.rows(e);
     if (!rows) return '';
     const hot = this.hot(e);
-    return `<section class="card mb${hot ? ' mock-hot' : ''}" style="${colorVar(course(e.courseId).color)}"><h2 class="day-head">Probeprüfungen</h2>
+    return `<section class="card has-pic mb${hot ? ' mock-hot' : ''}" style="${colorVar(course(e.courseId).color)}">${pic('sanduhr', 'corner')}<h2 class="day-head">Probeprüfungen</h2>
       <p class="muted small">${hot ? 'Jetzt ist die beste Zeit dafür: am Stück rechnen, danach nur die Fehler üben.' : `Heb sie dir ruhig auf. ${this.LEAD} Tage vor der Prüfung stehen sie ganz oben.`}</p>${rows}</section>`;
   },
 

@@ -176,7 +176,7 @@ const cloud = {
   gate() {
     if ($('#gate')) return;
     $('#nav').innerHTML = '';
-    $('#main').innerHTML = `<form id="gate" class="card gate"><div class="gate-icon" aria-hidden="true">🎓</div><h1>Studium</h1><p class="muted small">Bitte anmelden</p>
+    $('#main').innerHTML = `<form id="gate" class="card gate">${pic('geschafft')}<h1>Studium</h1><p class="muted small">Bitte anmelden</p>
       <label>E-Mail<input name="email" type="email" autocomplete="username" required></label>
       <label>Passwort<input name="password" type="password" autocomplete="current-password" required></label>
       <p class="small" data-error style="color:var(--bad)"></p><button class="primary">Anmelden</button></form>`;

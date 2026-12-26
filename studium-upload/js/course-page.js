@@ -61,7 +61,7 @@ async function renderFiles(courseId) {
     ${audio ? `<select data-rate="${esc(f.id)}" aria-label="Tempo" style="width:auto">${[1, 1.25, 1.5, 2].map((r) => `<option value="${r}">${fmtNum(r)}×</option>`).join('')}</select>` : `<button data-open="${esc(f.id)}">Öffnen</button>`}
     <button class="danger" data-drop="${esc(f.id)}" aria-label="Datei löschen">✕</button></div>
     ${audio ? `<audio controls preload="metadata" data-audio="${esc(f.id)}" style="width:100%;margin:4px 0 14px"></audio>` : ''}`).join('')
-    || `<p class="empty">${audio ? 'Noch keine Podcasts.' : 'Noch keine Dateien.'}</p>`;
+    || emptyPic(audio ? 'hund' : 'korb', audio ? 'Noch keine Podcasts.' : 'Noch keine Dateien.');
 
   $$('[data-audio]', el).forEach((a) => {
     const f = list.find((x) => x.id === a.dataset.audio);

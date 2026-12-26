@@ -80,3 +80,7 @@ function openForm({ title, hint = '', fields, onSave, onDelete, saveLabel = 'Spe
   if (del) del.onclick = async () => { if (await ask('Wirklich löschen?', 'Löschen')) { dialog.close(); onDelete(); } };
   dialog.showModal();
 }
+
+/* Kleines rundes Tuschebild aus img/pic/, rein schmückend */
+const pic = (name, size = '') => `<img class="pic ${size}" src="img/pic/${name}.jpg" alt="" decoding="async">`;
+const emptyPic = (name, text) => `<div class="empty-pic">${pic(name)}</div><p class="empty">${text}</p>`;
