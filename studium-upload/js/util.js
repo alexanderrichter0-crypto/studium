@@ -82,5 +82,12 @@ function openForm({ title, hint = '', fields, onSave, onDelete, saveLabel = 'Spe
 }
 
 /* Kleines rundes Tuschebild aus img/pic/, rein schmückend */
-const pic = (name, size = '') => `<img class="pic ${size}" src="img/pic/${name}.jpg" alt="" decoding="async">`;
+/* Bilder mit kurzem Video in Dauerschleife; bei „Bewegung reduzieren“ bleibt das Standbild */
+const MOVING = ['koch'];
+const pic = (name, size = '') => MOVING.includes(name) && !matchMedia('(prefers-reduced-motion: reduce)').matches
+  ? `<video class="pic ${size}" src="img/pic/${name}.mp4" poster="img/pic/${name}.jpg" autoplay loop muted playsinline aria-hidden="true"></video>`
+  : `<img class="pic ${size}" src="img/pic/${name}.jpg" alt="" decoding="async">`;
 const emptyPic = (name, text) => `<div class="empty-pic">${pic(name)}</div><p class="empty">${text}</p>`;
+
+/* Manche Browser starten ein nachträglich eingefügtes Video nicht von selbst */
+document.addEventListener('loadeddata', (e) => { if (e.target.matches?.('video.pic')) e.target.play().catch(() => { /* dann bleibt das Standbild */ }); }, true);
