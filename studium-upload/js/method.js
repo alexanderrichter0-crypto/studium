@@ -42,10 +42,10 @@ const METHODS = {
   },
 };
 const TYPE_OF = Object.fromEntries(Object.entries({
-  rechnen: ['kore', 'gstat', 'statvo', 'statue', 'mathvo', 'mathue', 'fin1', 'fin2'],
+  rechnen: ['kore', 'gstat', 'statvo', 'statue', 'mathvo', 'mathue', 'math2', 'math2ue', 'fin1', 'fin2'],
   buchen: ['buha', 'bil'],
   verfahren: ['prod1', 'prod2', 'it', 'digi'],
-  sprache: ['mark1', 'mark2', 'be1', 'be2', 'wiko', 'ib', 'tib', 'wk1', 'wk2'],
+  sprache: ['mark1', 'mark2', 'be1', 'be2', 'wiko', 'oif', 'ib', 'tib', 'wk1', 'wk2'],
   recht: ['recht', 'privat', 'stvo', 'stku', 'gesr', 'unr'],
   modelle: ['vwl', 'mikro', 'makro'],
 }).flatMap(([type, keys]) => keys.map((k) => [`plan-${k}`, type])));

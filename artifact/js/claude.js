@@ -110,7 +110,7 @@ ${part.join('\n')}`, { ...READS, signal: p.signal });
   /* Gefundene Kapitel in die Prüfungsliste und als Podcast-Ideen übernehmen */
   take(id) {
     const f = state.files.find((x) => x.id === id);
-    const exam = sprint.upcoming().find((e) => e.courseId === f.courseId);
+    const exam = sprint.next(f.courseId);
     openForm({
       title: `${f.outline.length} Kapitel gefunden`,
       hint: exam ? 'Schalte aus, was du für die Prüfung nicht brauchst.' : 'Trag zuerst die Prüfung ein, dann kannst du die Kapitel in die Checkliste übernehmen. Sie bleiben hier gespeichert.',

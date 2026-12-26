@@ -192,7 +192,7 @@ function courseFiles(c) {
 function renderFiles() {
   const el = $('#files');
   if (!el) return;
-  const list = state.files.filter((f) => f.courseId === el.dataset.course);
+  const list = state.files.filter((f) => f.courseId === el.dataset.course).sort((a, b) => a.name.localeCompare(b.name, 'de', { numeric: true }));
   el.innerHTML = list.map((f) => `<div class="script"><div class="row"><span class="grow"><b>${esc(f.name)}</b><br><span class="small muted">${[`${fmtNum(Math.max(0.1, f.size / 1048576))} MB`, f.pages ? `${f.pages} Seiten` : '', f.asset ? '' : f.bad ? 'nur auf diesem Gerät' : 'wird hochgeladen'].filter(Boolean).join(' · ')}</span></span>
       <button data-act="script-open" data-id="${esc(f.id)}|1">Öffnen</button><button class="danger" data-act="script-drop" data-id="${esc(f.id)}" aria-label="${esc(f.name)} löschen">✕</button></div>
       ${!isPdf(f) ? '' : f.outline?.length ? `<details${list.length === 1 ? ' open' : ''}><summary>${f.outline.length} Kapitel</summary>${f.outline.map((k, i) => `<div class="part"><div class="grow"><b>${esc(k.name)}</b><small>Seite ${k.von}${k.bis > k.von ? ` bis ${k.bis}` : ''}</small><p>${esc(k.kurz)}</p></div>

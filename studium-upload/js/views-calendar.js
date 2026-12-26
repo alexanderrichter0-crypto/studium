@@ -190,7 +190,7 @@ views.calendar = () => {
   const body = calUi.view === 'month' ? monthGrid(all) : timeGrid(calUi.view === 'week' ? week : [calUi.selected], all);
 
   return `<div class="head slim"><div><h1>Kalender</h1><p>${fmtDate(today(), { weekday: 'long', day: 'numeric', month: 'long' })}</p></div>
-    <div class="actions"><button data-act="add-work">+ Arbeitstage</button><button class="primary" data-act="add-event">+ Termin</button></div></div>
+    <div class="actions"><button class="primary" data-act="add-event">+ Termin</button></div></div>
   <div class="cal-layout">
     <aside class="card cal-side">
       <div class="mini">

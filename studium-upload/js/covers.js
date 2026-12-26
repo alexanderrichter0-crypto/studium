@@ -3,9 +3,9 @@
 const ART = {
   ...Object.fromEntries(Object.entries({
     'plan-prod1': ['prod2'], 'plan-mark1': ['mark2'], 'plan-buha': ['bil'],
-    it: ['it', 'digi'], sozio: ['sozio'], math: ['mathvo', 'mathue'], english: ['be1', 'be2', 'wiko', 'wk1', 'wk2'],
+    it: ['it', 'digi'], sozio: ['sozio'], math: ['mathvo', 'mathue', 'math2', 'math2ue'], english: ['be1', 'be2', 'wiko', 'wk1', 'wk2'],
     recht: ['recht', 'privat', 'stvo', 'stku', 'gesr', 'unr'], finanz: ['fin1', 'fin2'], statistik: ['statvo', 'statue', 'gstat'],
-    vwl: ['vwl', 'mikro', 'makro'], ib: ['ib', 'tib'], strategie: ['strat', 'abwl'], wahl: ['wahl', 'ec1', 'ec2'], bachelor: ['ba'],
+    vwl: ['vwl', 'mikro', 'makro'], ib: ['ib', 'tib', 'oif'], strategie: ['strat', 'abwl', 'uf1', 'uf2'], wahl: ['wahl', 'ec1', 'ec2', 'ec3'], bachelor: ['ba', 'wiss'],
   }).flatMap(([file, keys]) => keys.map((k) => [`plan-${k}`, file]))),
 };
 ['plan-kore', 'plan-prod1', 'plan-mark1', 'plan-buha'].forEach((id) => { ART[id] = id; });

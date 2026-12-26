@@ -12,6 +12,9 @@ const sprint = {
   },
   start(e) { return addDays(e.date, -this.days(e)); },
   upcoming() { return state.exams.filter((e) => e.date && e.date >= today() && course(e.courseId)).sort((a, b) => a.date.localeCompare(b.date)); },
+  undated() { return state.exams.filter((e) => !e.date && course(e.courseId)); },
+  /* Nächste Prüfung eines Kurses, auch wenn der Termin noch fehlt */
+  next(courseId) { return this.upcoming().find((e) => e.courseId === courseId) || this.undated().find((e) => e.courseId === courseId); },
   active() { return this.upcoming().filter((e) => this.start(e) <= today()); },
   hasCalc(e) { return ['rechnen', 'buchen', 'verfahren'].includes(TYPE_OF[e.courseId]); },
 
@@ -224,6 +227,7 @@ views.today = () => {
   <div class="split"><div class="stack">
     ${exam ? sprint.checklist(exam) : ''}
     ${!exam && later.length ? `<section class="card"><h2 class="day-head">Bereitlegen</h2>${later.slice(0, 4).map((e) => sprint.prep(e)).join('')}</section>` : ''}
+    ${sprint.undated().length ? `<section class="card"><h2 class="day-head small-head">Wann ist die Prüfung?</h2>${sprint.undated().map((e) => `<div class="row"><span class="grow">${esc(course(e.courseId).name)}</span><button data-act="edit-exam" data-id="${esc(e.id)}">Termin eintragen</button></div>`).join('')}<p class="small muted">Dann weiß ich, wann dein Sprint beginnt.</p></section>` : ''}
     ${sport.card()}
   </div><div class="stack">
     ${sprint.proud()}
