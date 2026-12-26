@@ -1,34 +1,23 @@
-/* Schalter: Milchglas, oranges Leuchten und Punktwolke beim Einschalten */
-input[type="checkbox"].switch, form input[type="checkbox"] {
+/* Schalter: flach, Tinte mit dünnem Rand; an ist das orange Quadrat aus dem Logo */
+input[type="checkbox"].switch, form input[type="checkbox"], .cats input[type="checkbox"] {
   appearance: none; -webkit-appearance: none; position: relative; flex: none; cursor: pointer;
-  --w: 60px; --h: 34px; --k: 28px;
-  width: var(--w); height: var(--h); min-height: var(--h); padding: 0; margin: 0; border: 0; border-radius: calc(var(--h) * .38);
-  background: var(--surface-2); box-shadow: inset 0 2px 5px rgb(0 0 0 / .14), 0 1px 0 rgb(255 255 255 / .6);
-  transition: background .35s, box-shadow .35s;
+  --w: 46px; --h: 26px; --k: 16px; --gap: 4px;
+  width: var(--w); height: var(--h); min-height: var(--h); padding: 0; margin: 0;
+  border: 1px solid var(--muted); border-radius: 8px; background: transparent; box-shadow: none;
+  transition: background .2s, border-color .2s;
 }
-input[type="checkbox"].switch.big { --w: 92px; --h: 50px; --k: 42px; }
-.switch::before, form input[type="checkbox"]::before {
-  content: ""; position: absolute; top: calc((var(--h) - var(--k)) / 2); left: 3px; width: var(--k); height: var(--k); border-radius: calc(var(--k) * .34);
-  background:
-    radial-gradient(circle, #222 0 1.1px, transparent 1.6px) 50% 50% / 7px 7px no-repeat,
-    radial-gradient(circle at 30% 35%, #555 0 .8px, transparent 1.3px), radial-gradient(circle at 68% 30%, #555 0 .7px, transparent 1.2px),
-    radial-gradient(circle at 40% 66%, #444 0 .9px, transparent 1.4px), radial-gradient(circle at 63% 61%, #666 0 .8px, transparent 1.3px),
-    radial-gradient(circle at 52% 38%, #333 0 .9px, transparent 1.4px), radial-gradient(circle at 36% 49%, #666 0 .7px, transparent 1.2px),
-    radial-gradient(circle at 70% 48%, #777 0 .6px, transparent 1.1px),
-    linear-gradient(160deg, #fff, #ececf0);
-  box-shadow: 0 3px 8px rgb(0 0 0 / .22), inset 0 1px 1px #fff;
-  transition: transform .45s cubic-bezier(.3, 1.5, .5, 1), box-shadow .35s;
+.cats input[type="checkbox"] { --w: 38px; --h: 22px; --k: 12px; }
+.switch::before, form input[type="checkbox"]::before, .cats input[type="checkbox"]::before {
+  content: ""; position: absolute; top: var(--gap); left: var(--gap); width: var(--k); height: var(--k);
+  border-radius: 4px; background: var(--muted); transition: transform .2s ease-out, background .2s;
 }
-.switch:checked, form input[type="checkbox"]:checked {
-  background: linear-gradient(90deg, var(--surface-2) 25%, #ffd28a);
-  box-shadow: inset 0 2px 5px rgb(0 0 0 / .1), 6px 0 22px -2px rgb(255 163 31 / .65);
+.switch:checked, form input[type="checkbox"]:checked, .cats input[type="checkbox"]:checked { background: #0d1320; border-color: #0d1320; }
+:root[data-theme="dark"] :is(.switch, form input[type="checkbox"], .cats input[type="checkbox"]):checked { border-color: var(--muted); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) :is(.switch, form input[type="checkbox"], .cats input[type="checkbox"]):checked { border-color: var(--muted); } }
+.switch:checked::before, form input[type="checkbox"]:checked::before, .cats input[type="checkbox"]:checked::before {
+  background: var(--pop); transform: translateX(calc(var(--w) - var(--k) - 2 * var(--gap) - 2px));
 }
-.switch:checked::before, form input[type="checkbox"]:checked::before {
-  transform: translateX(calc(var(--w) - var(--k) - 6px));
-  box-shadow: 0 3px 8px rgb(0 0 0 / .2), inset -3px 0 8px rgb(255 163 31 / .7), 0 0 14px rgb(255 180 60 / .75);
-}
-.switch:active::before, form input[type="checkbox"]:active::before { scale: .94; }
-.switch:disabled { cursor: default; }
+.switch:disabled { cursor: default; opacity: .5; }
 form label:has(input[type="checkbox"]) { grid-template-columns: 1fr auto; align-items: center; }
 
 /* Einblenden nur beim Seitenwechsel */
