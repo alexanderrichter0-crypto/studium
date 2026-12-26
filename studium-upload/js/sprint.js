@@ -234,6 +234,7 @@ views.today = () => {
     ${sport.card()}
   </div><div class="stack">
     ${sprint.proud()}
+    ${food.card()}
     ${sprint.rewardCard()}
     ${events.length ? `<section class="card"><h2 class="day-head small-head">Heute im Kalender</h2>${events.map((i) => `<div class="row"><span class="grow">${esc(i.title)}</span><span class="small muted">${esc([i.start, i.location].filter(Boolean).join(' · '))}</span></div>`).join('')}</section>` : ''}
     <section class="card"><h2 class="day-head small-head">Termine</h2>${deadlines().slice(0, 4).map((d) => `<div class="due" style="${colorVar(d.c?.color)}">${dateBlock(d.date)}<span class="grow"><b>${esc(d.what)}</b><small>${esc(d.c?.name || d.name)}</small></span><span class="count">${relDays(d.date)}</span></div>`).join('') || emptyPic('katze', 'Keine Fristen.')}</section>

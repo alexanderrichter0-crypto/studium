@@ -5,6 +5,7 @@ const PAGES = [
   ['cards', 'Karten'],
   ['teacher', 'Lehrer'],
   ['podcast', 'Podcast'],
+  ['food', 'Essen'],
   ['courses', 'Kurse'],
   ['exams', 'Prüfungen'],
   ['calendar', 'Kalender'],
@@ -68,6 +69,7 @@ function settingsForm() {
 }
 
 const actions = {
+  ...foodActions,
   settings: () => settingsForm(),
   evening: () => evening.open(),
   'sprint-round': (id) => { const [exam, n] = id.split('|'); sprint.round(exam, Number(n)); },

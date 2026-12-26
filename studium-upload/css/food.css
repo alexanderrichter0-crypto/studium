@@ -1,0 +1,37 @@
+/* Essen */
+.food-time { display: flex; width: 100%; border-radius: 16px; }
+.food-time button { flex: 1; min-width: 0; min-height: 52px; padding: 6px 4px; display: grid; gap: 1px; justify-items: center; border-radius: 13px; }
+.food-time small { color: var(--muted); font-size: .75rem; font-weight: 400; }
+.food-time + .quick { margin: 14px 0; }
+.quick [aria-pressed="true"] { background: var(--text); border-color: var(--text); color: var(--bg); }
+.dishes { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 14px 0; }
+.dish-tile { display: grid; gap: 4px; align-content: start; justify-items: start; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-2); text-align: left; white-space: normal; overflow-wrap: anywhere; }
+.dish-tile small { color: var(--muted); font-size: .8rem; }
+.dish-tile b { font-size: 1.15rem; line-height: 1.2; letter-spacing: -.015em; }
+.dish-tile span { font-weight: 400; font-size: .92rem; }
+.dish-tile em { margin-top: 6px; color: var(--muted); font-style: normal; font-size: .85rem; font-weight: 400; }
+.food-wait { display: flex; align-items: center; gap: 12px; }
+#food-talk { margin-top: 12px; }
+#food-add { margin: 14px 0 10px; }
+#food-add input { flex: 1; min-width: 0; }
+.link { border: 0; padding: 4px 0; text-align: left; background: none; border-radius: 8px; white-space: normal; }
+.shop { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 6px 4px; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; text-align: left; font-weight: 400; white-space: normal; }
+.shop i { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border: 1.5px solid var(--muted); border-radius: 7px; font-style: normal; font-weight: 700; }
+.shop span { flex: 1; min-width: 0; }
+.shop small { color: var(--muted); }
+.shop.done span { color: var(--muted); text-decoration: line-through; }
+.shop.done i { background: var(--pop); border-color: var(--pop); color: #0d1320; }
+.dish h2 { margin: 0; }
+.dish h3 { margin: 18px 0 6px; }
+.dish ul, .dish ol { margin: 0; padding-left: 20px; }
+.dish li { margin: 5px 0; line-height: 1.45; }
+.dish li small { color: var(--muted); }
+.portion { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.portion button { width: 44px; height: 44px; padding: 0; font-size: 1.2rem; }
+.dish-tile { justify-content: stretch; align-items: start; }
+.dish-tile > * { max-width: 100%; }
+.food-time + .quick, .food-time + .quick ~ .quick { flex-wrap: wrap; overflow: visible; margin-inline: 0; padding-inline: 0; }
+.link { display: block; }
+.shop + h3 { margin-top: 22px; }
+@media (max-width: 480px) { .food-time button { font-size: .86rem; } .food-time small { font-size: .7rem; } }
+.dish a.btn:not(.primary) { color: inherit; } .dish a.btn { text-decoration: none; }

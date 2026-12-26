@@ -41,7 +41,7 @@ patch('js/sprint.js', ("['Podcast-Folgen bereit'", "['Podcast-Prompts bereit'"))
 patch('js/views-podcast.js', ('<button data-act="goto-course" data-id="${esc(next.course)}|audio">Audio hochladen</button>', ''))
 
 html = (src / 'index.html').read_text('utf-8')
-for a, b in (('<title>Studium</title>', '<title>Studium</title>\n  <meta name="claude:search" content="Lernplaner für die Uni mit Prüfungssprint, Kapitel-Checkliste, Lernkarten, Skript-Leser, KI-Lehrer, Podcast-Prompts und Sport. Man hakt Kapitel ab, lernt Karten und fragt den Lehrer. Ruhige Tuschebilder, helle und dunkle Ansicht, für Handy, iPad und PC.">'),
+for a, b in (('<title>Studium</title>', '<title>Studium</title>\n  <meta name="claude:search" content="Lernplaner für die Uni mit Prüfungssprint, Kapitel-Checkliste, Lernkarten, Skript-Leser, KI-Lehrer, Podcast-Prompts, Sport, Essensideen und Einkaufsliste. Man hakt Kapitel ab, lernt Karten und fragt den Lehrer. Ruhige Tuschebilder, helle und dunkle Ansicht, für Handy, iPad und PC.">'),
              ('  <link rel="manifest" href="manifest.webmanifest">\n', ''),
              ('  <script src="js/config.js"></script>\n', ''),
              ('css/sprint.css">', 'css/sprint.css">\n  <link rel="stylesheet" href="css/artifact.css">'),

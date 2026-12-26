@@ -11,6 +11,7 @@ const ICONS = {
   studies: '<path d="M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5"/><path class="a" d="M22 9v7"/>',
   settings: '<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><path class="a" d="M16 5v4"/><path class="a b" d="M10 15v4"/>',
   teacher: '<path d="M4 4h16v12h-9l-5 4v-4H4z"/><path class="a" d="M9 10h6"/>',
+  food: '<path d="M3 12h18a9 9 0 0 1-6 8H9a9 9 0 0 1-6-8z"/><path class="a" d="M9 8V4M14 8V3"/>',
   more: '<path d="M4 7h16M4 17h16"/><path class="a" d="M4 12h16"/>',
   evening: '<path d="M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z"/><path class="a" d="M17 3v5M14.500 5.500h5"/>',
 };
