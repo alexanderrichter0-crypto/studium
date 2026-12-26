@@ -102,6 +102,7 @@ function examCard(e) {
     <p class="muted small">${esc(e.title)} · ${e.date ? `${fmtDate(e.date)}${e.time ? ', ' + esc(e.time) : ''} (${relDays(e.date)})` : 'ohne Termin'}${e.room ? ' · ' + esc(e.room) : ''}</p>
     ${regChip(e)}
     ${coming ? `<div class="progress"><i style="width:${pct * 100}%"></i></div><p class="small muted">${Math.round(pct * 100)} % prüfungsreif · Sprint ${sprint.start(e) <= today() ? 'läuft' : `ab ${fmtDate(sprint.start(e))}`}</p>` : ''}
+    ${mocks.rows(e)}
     <div class="actions"><button data-act="edit-exam" data-id="${esc(e.id)}">Bearbeiten</button></div></article>`;
 }
 

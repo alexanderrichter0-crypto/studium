@@ -22,7 +22,7 @@ const evening = {
   suggestion() {
     const episodes = state.events.filter((e) => e.prompt && e.date === today());
     const pick = new Set();
-    for (const c of state.cards) {
+    for (const c of cards.all()) {
       if (this.seenToday(c) || episodes.some((e) => e.course === c.courseId && this.matches(this.topicOf(c), e.title))) {
         pick.add(`${c.courseId}|${this.topicOf(c)}`);
       }
@@ -32,14 +32,14 @@ const evening = {
 
   /* Ganze gewählte Kapitel plus alles, was heute schon einmal dran war */
   queue(pick) {
-    return state.cards.filter((c) => course(c.courseId) && c.eve !== today() && (this.seenToday(c) || pick.has(`${c.courseId}|${this.topicOf(c)}`)));
+    return cards.all().filter((c) => course(c.courseId) && c.eve !== today() && (this.seenToday(c) || pick.has(`${c.courseId}|${this.topicOf(c)}`)));
   },
   count() { return this.queue(this.suggestion()).length; },
 
   open() {
     const pick = this.suggestion();
     const chapters = new Map();
-    for (const c of state.cards.filter((x) => course(x.courseId))) {
+    for (const c of cards.all().filter((x) => course(x.courseId))) {
       const key = `${c.courseId}|${this.topicOf(c)}`;
       chapters.set(key, (chapters.get(key) || 0) + 1);
     }

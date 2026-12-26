@@ -40,7 +40,8 @@ span.tick { cursor: default; }
 .proud-row p { margin: 0; font-size: .85rem; color: var(--muted); }
 .proud-row b { display: block; font-size: 2.6rem; font-weight: 400; letter-spacing: -.05em; line-height: 1.1; color: var(--text); }
 .proud-row .gold b { color: #a87400; }
-@media (prefers-color-scheme: dark) { .proud-row .gold b { color: #f0be4a; } }
+:root[data-theme="dark"] .proud-row .gold b { color: #f0be4a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .proud-row .gold b { color: #f0be4a; } }
 .reward { display: flex; align-items: center; gap: 14px; padding: 12px 0; }
 .reward .grow { flex: 1; min-width: 0; }
 .reward .progress { display: block; margin: 6px 0 0; }

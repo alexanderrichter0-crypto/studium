@@ -3,7 +3,9 @@
 const cardsUi = { search: '', limit: 60 };
 
 const cards = {
-  of(courseId) { return state.cards.filter((c) => c.courseId === courseId); },
+  /* Aufgaben aus Probeprüfungen (Feld mock) sind keine normalen Lernkarten, siehe klausur.js */
+  all() { return state.cards.filter((c) => !c.mock); },
+  of(courseId) { return state.cards.filter((c) => c.courseId === courseId && !c.mock); },
   examDate(courseId) {
     return state.exams.filter((e) => e.courseId === courseId && e.date > today()).map((e) => e.date).sort()[0] || '';
   },
@@ -280,8 +282,8 @@ E: warum`;
 };
 
 views.cards = () => {
-  const ids = [...new Set([...state.cards.map((c) => c.courseId), ...currentCourses().map((c) => c.id)])].filter(course);
-  return `<div class="head"><div><h1>Lernkarten</h1><p>${state.cards.filter(sprint.knows).length} sitzen, ${state.cards.filter(sprint.gold).length} davon golden</p></div>
+  const ids = [...new Set([...cards.all().map((c) => c.courseId), ...currentCourses().map((c) => c.id)])].filter(course);
+  return `<div class="head"><div><h1>Lernkarten</h1><p>${cards.all().filter(sprint.knows).length} sitzen, ${cards.all().filter(sprint.gold).length} davon golden</p></div>
     <div class="actions"><button class="primary" data-act="evening">Abendrunde</button>${state.cards.length ? `<button data-act="card-reset">Alles zurücksetzen</button>` : ''}</div></div>
     <div class="grid decks">${ids.map((id) => {
       const c = course(id);

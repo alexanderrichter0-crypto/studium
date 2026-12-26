@@ -12,7 +12,7 @@ const PAGES = [
   ['studies', 'Studium'],
 ];
 const MAIN = 4; // so viele Punkte stehen am Handy unten, der Rest unter „Mehr“
-views.more = () => `<div class="head plain"><div><h1>Mehr</h1></div></div><section class="card more-list">${PAGES.slice(MAIN).map(([p, l]) => `<a href="#${p}">${icon(p)}${l}</a>`).join('')}<a href="#" data-act="settings">${icon('settings')}Einstellungen</a></section>`;
+views.more = () => `<div class="head plain"><div><h1>Mehr</h1></div></div><section class="card more-list">${PAGES.slice(MAIN).map(([p, l]) => `<a href="#${p}">${icon(p)}${l}</a>`).join('')}<a href="#" data-act="settings">${icon('settings')}Einstellungen</a>${theme.picker()}</section>`;
 
 function route() {
   const [page, id] = location.hash.slice(1).split('/');
@@ -21,12 +21,14 @@ function route() {
 
 let lastPage = '';
 function render() {
+  theme.apply();
   // ohne Anmeldung wird nichts von den Daten angezeigt
   document.body.classList.toggle('locked', !cloud.on());
   if (!cloud.on()) return cloud.gate();
   const { page, id } = route();
   $('#nav').innerHTML = `<div class="brand">studium</div>${PAGES.map(([p, label], i) => `<a href="#${p}" class="${i >= MAIN ? 'extra' : ''}${p === page && p !== lastPage ? ' play' : ''}"${p === page ? ' aria-current="page"' : ''}>${icon(p)}<span>${label}</span></a>`).join('')}
     <a href="#more" class="mehr"${page === 'more' || PAGES.findIndex(([p]) => p === page) >= MAIN ? ' aria-current="page"' : ''}>${icon('more')}<span>Mehr</span></a>
+    ${theme.nav()}
     <a href="#" class="settings" data-act="settings" aria-label="Einstellungen">${icon('settings')}<span>Einstellungen</span></a>`;
   lastPage = page;
   const board = $('.board');
@@ -49,11 +51,12 @@ function settingsForm() {
       { key: 'targetEcts', label: 'ECTS gesamt', type: 'number', min: 1, value: s.targetEcts },
       { key: 'sportGoal', label: 'Sport pro Woche', type: 'number', min: 1, max: 7, value: sport.goal() },
       ...PLACES.map(([id, name]) => ({ key: `free_${id}`, label: `Freibesuche im Monat: ${name}`, type: 'number', min: 0, value: sport.limit(id), wide: true })),
+      { key: 'theme', label: 'Ansicht', type: 'select', options: theme.names, value: s.theme || 'auto' },
       { key: 'sound', label: 'Töne beim Lernen', type: 'checkbox', value: s.sound !== false, wide: true },
     ],
     onSave: (d) => {
       state.settings = { ...s,
-        name: d.name, startTerm: d.startTerm, targetEcts: num(d.targetEcts, 180), sportGoal: num(d.sportGoal, 3), sound: d.sound,
+        name: d.name, startTerm: d.startTerm, targetEcts: num(d.targetEcts, 180), sportGoal: num(d.sportGoal, 3), sound: d.sound, theme: d.theme,
         ...Object.fromEntries(PLACES.map(([id]) => [`free_${id}`, Math.max(0, num(d[`free_${id}`]))])),
       };
       store.save();
@@ -112,6 +115,8 @@ const actions = {
       onSave: (d) => planner.log(id, num(d.units)),
     });
   },
+  mock: (id) => mocks.open(...id.split('|')),
+  theme: (id) => { state.settings.theme = id; store.save(); render(); },
   login: () => cloud.loginForm(),
   logout: () => { cloud.logout(); $('#dialog').close(); toast('Abgemeldet'); },
   'sync-now': async () => { await cloud.sync(); $('#dialog').close(); toast(cloud.status); },

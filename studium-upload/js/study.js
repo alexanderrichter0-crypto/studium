@@ -14,7 +14,7 @@ const study = {
   },
   /* Fällige Karten der Fächer, die heute nicht dran sind */
   recap() {
-    const queue = [...new Set(state.cards.map((c) => c.courseId))].filter(course).map((id) => cards.today(id)).filter((t) => !t.subject).flatMap((t) => t.due);
+    const queue = [...new Set(cards.all().map((c) => c.courseId))].filter(course).map((id) => cards.today(id)).filter((t) => !t.subject).flatMap((t) => t.due);
     if (!queue.length) return toast('Nichts zu wiederholen');
     this.run(this.shuffle(queue));
   },
@@ -54,7 +54,7 @@ const study = {
     const el = $('.study');
     const card = this.card();
     if (!card) return this.finish();
-    el.style.cssText = colorVar(course(card.courseId).color);
+    el.style.cssText = `${colorVar(course(card.courseId).color)};--mood:${(s.done / s.total).toFixed(2)}`;
     const isCloze = /\{\{.+?\}\}/.test(card.front);
     const options = s.options && s.options.map((o, i) => {
       const cls = s.flipped ? (o.ok ? 'right' : s.picked.has(i) ? 'wrong' : '') : s.picked.has(i) ? 'picked' : '';
@@ -174,7 +174,7 @@ const study = {
   finish() {
     const s = this.s;
     const rate = s.answered ? Math.round((s.right / s.answered) * 100) : 0;
-    const known = state.cards.filter(sprint.knows).length;
+    const known = cards.all().filter(sprint.knows).length;
     this.close();
     if (!s.practice && sprint.celebrate()) return render();
     sound.play('combo');

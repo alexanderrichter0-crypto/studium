@@ -1,0 +1,45 @@
+/* Hell und Dunkel fest gewählt (Schalter); ohne Wahl gilt die Einstellung des Geräts */
+:root[data-theme="light"] { color-scheme: light;
+  --bg: #f2f2f0; --surface: #fbfbfa; --surface-2: #e9e9e6; --line: #d6d6d2; --text: #0d1320; --muted: #63666d; --accent: #0d1320; --accent-ink: #f6f6f4;
+  --good: #0a7a2f; --warn: #8a5a00; --bad: #b3261e; --shadow: none; --glass: rgb(250 250 249 / .72);
+  --c0: #2a78d6; --c1: #1baf7a; --c2: #eda100; --c3: #008300;
+  --c4: #4a3aa7; --c5: #e34948; --c6: #e87ba4; --c7: #eb6834; }
+:root[data-theme="dark"] { color-scheme: dark;
+  --bg: #0e0f11; --surface: #16181b; --surface-2: #222429; --line: #303339; --text: #efefec; --muted: #9ea1a8; --accent: #efefec; --accent-ink: #0e0f11;
+  --good: #4cc274; --warn: #e5a83a; --bad: #f2837c; --glass: rgb(22 24 27 / .72);
+  --c0: #3987e5; --c1: #199e70; --c2: #c98500; --c3: #008300;
+    --c4: #9085e9; --c5: #e66767; --c6: #d55181; --c7: #d95926; }
+.mode { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 4px; }
+.mode .grow { flex: 1; }
+@media (max-width: 760px) { nav .mode-btn { display: none; } }
+
+/* Die Lernrunde beginnt im Nebel und wird mit jeder Karte wärmer */
+.study { isolation: isolate; }
+.study::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: calc(.15 + var(--mood, 0) * .85); transition: opacity 1.2s;
+  background: radial-gradient(90% 55% at 78% 100%, rgb(255 122 60 / .30), transparent 70%), radial-gradient(80% 50% at 15% 100%, rgb(240 170 180 / .28), transparent 70%); }
+
+/* Probeprüfungen */
+.mocks { margin-top: 12px; }
+.mocks .row { align-items: center; gap: 12px; }
+.mocks .row .grow { min-width: 0; }
+.mocks small { display: block; color: var(--muted); }
+.mock-hot { border-color: var(--pop); }
+.study.mock header { min-height: 44px; }
+.study.mock header b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.study.mock .clock { font-variant-numeric: tabular-nums; }
+.study.mock .clock.late { color: var(--bad); }
+.study.mock .sheet-body { flex: 1; min-height: 0; overflow-y: auto; padding: 16px 0; }
+.study.mock .sheet-in { width: min(760px, 100%); margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.task { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.task .q { margin: 0; font-weight: 600; font-size: 1.05rem; white-space: pre-line; overflow-wrap: anywhere; }
+.task .nr { margin: 0; color: var(--muted); font-size: .85rem; }
+.task textarea { width: 100%; min-height: 84px; font: inherit; }
+.task .tf { grid-template-columns: 1fr 1fr; }
+.task .back { white-space: pre-line; overflow-wrap: anywhere; border-top: 1px solid var(--line); padding-top: 12px; }
+.task.ok { border-left: 4px solid var(--good); }
+.task.no { border-left: 4px solid var(--bad); }
+.task .own-answer { margin: 0; white-space: pre-line; color: var(--muted); overflow-wrap: anywhere; }
+.result b { font-size: 3.4rem; font-weight: 400; letter-spacing: -.05em; line-height: 1; }
+.study.mock footer { width: min(760px, 100%); padding-top: 10px; }
+.study.mock footer .primary { width: 100%; min-height: 56px; }
+@media (prefers-reduced-motion: reduce) { .study::before { transition: none; } }

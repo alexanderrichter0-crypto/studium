@@ -169,8 +169,8 @@ const sprint = {
 
   /* Was du schon kannst: zählt nur hoch, reißt nie ab */
   proud() {
-    const known = state.cards.filter(this.knows).length;
-    const gold = state.cards.filter(this.gold).length;
+    const known = cards.all().filter(this.knows).length;
+    const gold = cards.all().filter(this.gold).length;
     const answers = state.logs.filter((l) => l.examId === 'cards').reduce((s, l) => s + l.units, 0);
     const days = new Set(state.logs.filter((l) => l.units > 0).map((l) => l.date)).size;
     if (!answers) return '';
@@ -223,9 +223,11 @@ views.today = () => {
   ${regs.map((e) => `<section class="card mb"><div class="row"><span class="grow"><b>Anmeldung offen: ${esc(course(e.courseId)?.name || e.title)}</b><br><span class="small muted">bis ${fmtDate(e.regEnd)}, ${relDays(e.regEnd)}, in u:space</span></span><button class="primary" data-act="registered" data-id="${esc(e.id)}">Bin angemeldet</button></div></section>`).join('')}
   ${active.length > 1 ? `<div class="segmented exam-pick mb" role="group" aria-label="Prüfung wählen">${active.map((e) => `<button data-act="pick-exam" data-id="${esc(e.id)}" aria-pressed="${e === exam}">${esc(course(e.courseId).name)}</button>`).join('')}</div>` : ''}
   ${exam ? sprint.hero(exam) : sprint.free(upcoming)}
+  ${exam && mocks.hot(exam) ? mocks.section(exam) : ''}
   ${tip ? `<section class="hint mb"><span class="grow"><b>${tip.title}</b> ${esc(tip.text)}</span>${tip.action}</section>` : ''}
   <div class="split"><div class="stack">
     ${exam ? sprint.checklist(exam) : ''}
+    ${exam && !mocks.hot(exam) ? mocks.section(exam) : ''}
     ${!exam && later.length ? `<section class="card"><h2 class="day-head">Bereitlegen</h2>${later.slice(0, 4).map((e) => sprint.prep(e)).join('')}</section>` : ''}
     ${sprint.undated().length ? `<section class="card"><h2 class="day-head small-head">Wann ist die Prüfung?</h2>${sprint.undated().map((e) => `<div class="row"><span class="grow">${esc(course(e.courseId).name)}</span><button data-act="edit-exam" data-id="${esc(e.id)}">Termin eintragen</button></div>`).join('')}<p class="small muted">Dann weiß ich, wann dein Sprint beginnt.</p></section>` : ''}
     ${sport.card()}
