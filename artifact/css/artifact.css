@@ -1,0 +1,56 @@
+/* Nur für die Claude-Seite */
+:root[data-theme="light"] { color-scheme: light;
+  --bg: #f2f2f0; --surface: #fbfbfa; --surface-2: #e9e9e6; --line: #d6d6d2; --text: #0d1320; --muted: #63666d; --accent: #0d1320; --accent-ink: #f6f6f4;
+  --good: #0a7a2f; --warn: #8a5a00; --bad: #b3261e; --shadow: none; --glass: rgb(250 250 249 / .72); }
+:root[data-theme="dark"] { color-scheme: dark;
+  --bg: #0e0f11; --surface: #16181b; --surface-2: #222429; --line: #303339; --text: #efefec; --muted: #9ea1a8; --accent: #efefec; --accent-ink: #0e0f11;
+  --good: #4cc274; --warn: #e5a83a; --bad: #f2837c; --glass: rgb(22 24 27 / .72); }
+[data-act="feeds"], [data-act="feed-sync"] { display: none; }
+#netz { position: sticky; top: 0; z-index: 7; margin: 0; padding: calc(8px + env(safe-area-inset-top)) 16px 8px; text-align: center; font-size: .9rem; background: var(--text); color: var(--bg); }
+#netz[hidden] { display: none; }
+
+dialog.ask { padding: 22px; width: min(440px, calc(100vw - 24px)); }
+dialog.ask .buttons { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+.bar { height: 6px; border-radius: 6px; overflow: hidden; background: var(--surface-2); }
+.bar i { display: block; width: 35%; height: 100%; border-radius: 6px; background: var(--pop); animation: slide 1.4s ease-in-out infinite alternate; }
+@keyframes slide { to { transform: translateX(186%); } }
+.preview .fields { gap: 0; }
+.preview label { padding: 12px 0; border-top: 1px solid var(--line); white-space: pre-line; overflow-wrap: anywhere; }
+.preview .buttons, #dialog .buttons { position: sticky; bottom: -1px; padding-block: 10px; background: var(--surface); }
+.own { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 14px 16px; margin: 12px 0; border-radius: var(--radius); background: var(--surface-2); }
+.own p { margin: 0; flex: 1 1 200px; }
+
+.script { border-top: 1px solid var(--line); padding: 10px 0 16px; }
+.script:first-child { border-top: 0; }
+.script .row { border: 0; }
+.script b { overflow-wrap: anywhere; }
+.script summary { cursor: pointer; padding: 10px 0; min-height: 44px; }
+.part { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
+.part .grow { flex: 1 1 260px; }
+.part small { color: var(--muted); margin-left: 8px; }
+.part p { margin: 2px 0 0; color: var(--muted); font-size: .92rem; }
+#files + .btn { margin-top: 8px; }
+
+.reader { position: fixed; inset: 0; z-index: 25; display: flex; flex-direction: column; background: var(--surface-2); }
+.reader header { display: flex; gap: 12px; align-items: center; padding: calc(8px + env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left)); background: var(--surface); border-bottom: 1px solid var(--line); }
+.reader header b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.reader header span { white-space: nowrap; font-size: .9rem; }
+.reader .pages { flex: 1; overflow: auto; padding: 12px 8px calc(24px + env(safe-area-inset-bottom)); }
+.reader canvas, .reader img { display: block; margin: 0 auto 12px; max-width: 100%; height: auto; background: #fff; }
+.reader pre { max-width: 80ch; margin: 0 auto; white-space: pre-wrap; }
+
+.act { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); font-size: .92rem; }
+.act button { min-height: 36px; padding: 2px 12px; font-size: .85rem; }
+.bubble.problem { align-self: stretch; max-width: none; background: none; border: 1px solid var(--bad); }
+.bubble.problem .actions { margin-top: 10px; }
+[data-act="teacher-mic"][aria-pressed="true"] { background: var(--pop); color: #0d1320; border-color: var(--pop); }
+.reader ~ #toast, #toast { z-index: 60; }
+@media (max-width: 480px) { .reader header b { display: none; } .reader header { justify-content: space-between; } }
+@media (prefers-reduced-motion: reduce) { .bar i { animation: none; width: 100%; } }
+.deep { color: var(--muted); font-size: .82rem; margin-left: 10px; }
+.head a[href="#courses"] { color: inherit; }
+@media (max-width: 760px) {
+  #chat { min-height: 180px; max-height: 38dvh; }
+  .quick { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -18px; padding-inline: 18px; }
+  .quick button { flex: none; }
+}

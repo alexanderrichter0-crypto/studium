@@ -180,8 +180,8 @@ const actions = {
     Object.assign(document.createElement('a'), { href: url, download: `studium-sicherung-${today()}.json` }).click();
     setTimeout(() => URL.revokeObjectURL(url), 10000);
   },
-  wipe: () => {
-    if (!confirm('Alle Kurse, Prüfungen, Termine und Dateien löschen? Angemeldet gilt das für alle Geräte und lässt sich nicht rückgängig machen.')) return;
+  wipe: async () => {
+    if (!await ask('Alle Kurse, Prüfungen, Termine und Dateien löschen? Angemeldet gilt das für alle Geräte und lässt sich nicht rückgängig machen.', 'Alles löschen')) return;
     $('#dialog').close();
     state.files.forEach((f) => cloud.removeFile(f.id));
     localStorage.setItem('study.wiped', '1');
@@ -220,7 +220,7 @@ document.addEventListener('change', async (e) => {
     try {
       const data = JSON.parse(await t.files[0].text());
       if (!Array.isArray(data.courses)) throw new Error('format');
-      if (!confirm('Aktuelle Daten durch die Sicherung ersetzen?')) return;
+      if (!await ask('Aktuelle Daten durch die Sicherung ersetzen?', 'Ersetzen')) return;
       $('#dialog').close();
       store.replace(data);
       toast('Sicherung geladen');

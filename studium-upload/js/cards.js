@@ -302,9 +302,9 @@ document.addEventListener('input', (e) => {
 });
 
 /* Lernfortschritt zurücksetzen, die Karten bleiben. Ohne Kurs: alle Karten samt Serie aus dem Kartenlernen. */
-cards.reset = (courseId) => {
+cards.reset = async (courseId) => {
   const what = courseId ? `in „${course(courseId).name}“` : 'in allen Kursen (auch die Serie aus dem Kartenlernen)';
-  if (!confirm(`Lernfortschritt ${what} zurücksetzen?\nDie Karten bleiben erhalten.`)) return;
+  if (!await ask(`Lernfortschritt ${what} zurücksetzen?\nDie Karten bleiben erhalten.`, 'Zurücksetzen')) return;
   state.cards = state.cards.map((c) => {
     if (courseId && c.courseId !== courseId) return c;
     const { s, d, step, due, last, first, hard, eve, ...rest } = c;
@@ -326,11 +326,11 @@ cards.remove = (courseId) => {
     hint: 'Hak an, was weg soll. Einzelne Karten löschst du, indem du sie in der Liste antippst.',
     fields: list.map(([topic, n], i) => ({ key: `t${i}`, label: `${topic || 'Ohne Kapitel'} (${n})`, type: 'checkbox', wide: true })),
     saveLabel: 'Löschen',
-    onSave: (d) => {
+    onSave: async (d) => {
       const chosen = new Set(list.filter((_, i) => d[`t${i}`]).map(([topic]) => topic));
       const gone = cards.of(courseId).filter((c) => chosen.has(c.topic || ''));
       if (!gone.length) { toast('Nichts angehakt'); return false; }
-      if (!confirm(`${gone.length} Karten endgültig löschen?`)) return false;
+      if (!await ask(`${gone.length} Karten endgültig löschen?`, 'Löschen')) return false;
       for (const c of gone) { pics.remove(c.frontImg); pics.remove(c.backImg); }
       const ids = new Set(gone.map((c) => c.id));
       state.cards = state.cards.filter((c) => !ids.has(c.id));

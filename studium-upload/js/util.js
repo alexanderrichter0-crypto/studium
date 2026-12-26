@@ -32,6 +32,21 @@ function toast(msg) {
   toast.timer = setTimeout(() => el.classList.remove('show'), 2600);
 }
 
+/* Rückfrage in einem eigenen Dialog, auch über einem offenen Formular. Ergebnis: true oder false */
+function ask(text, yes = 'Ja') {
+  return new Promise((resolve) => {
+    const d = document.createElement('dialog');
+    d.className = 'ask';
+    d.innerHTML = `<p>${esc(text).replace(/\n/g, '<br>')}</p><div class="buttons"><button type="button" data-no>Abbrechen</button><button type="button" class="primary" data-yes>${esc(yes)}</button></div>`;
+    document.body.append(d);
+    let answer = false;
+    d.onclose = () => { d.remove(); resolve(answer); };
+    $('[data-no]', d).onclick = () => d.close();
+    $('[data-yes]', d).onclick = () => { answer = true; d.close(); };
+    d.showModal();
+  });
+}
+
 /* Formular im Dialog. fields: {key,label,type,value,options:[[value,label]],wide,required,min,max,step} */
 function openForm({ title, hint = '', fields, onSave, onDelete, saveLabel = 'Speichern' }) {
   const dialog = $('#dialog');
@@ -50,17 +65,18 @@ function openForm({ title, hint = '', fields, onSave, onDelete, saveLabel = 'Spe
     <div class="buttons">${onDelete ? '<button type="button" class="danger" data-del>Löschen</button>' : ''}
     <button type="button" data-cancel>Abbrechen</button><button class="primary">${esc(saveLabel)}</button></div></form>`;
   const form = $('form', dialog);
-  form.onsubmit = (e) => {
+  form.onsubmit = async (e) => {
     e.preventDefault();
     const data = {};
     for (const f of fields) {
       const el = form.elements[f.key];
       data[f.key] = f.type === 'checkbox' ? el.checked : el.value.trim();
     }
-    if (onSave(data) !== false) dialog.close();
+    const result = onSave(data);
+    if ((result instanceof Promise ? await result : result) !== false) dialog.close();
   };
   $('[data-cancel]', form).onclick = () => dialog.close();
   const del = $('[data-del]', form);
-  if (del) del.onclick = () => { if (confirm('Wirklich löschen?')) { dialog.close(); onDelete(); } };
+  if (del) del.onclick = async () => { if (await ask('Wirklich löschen?', 'Löschen')) { dialog.close(); onDelete(); } };
   dialog.showModal();
 }

@@ -83,7 +83,7 @@ async function renderFiles(courseId) {
     setTimeout(() => URL.revokeObjectURL(url), 60000);
   });
   $$('[data-drop]', el).forEach((b) => b.onclick = async () => {
-    if (!confirm('Datei löschen?')) return;
+    if (!await ask('Datei löschen?', 'Löschen')) return;
     await files.remove(b.dataset.drop);
     renderFiles(courseId);
   });
