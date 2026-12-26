@@ -5,6 +5,14 @@ const FOOD_ASKS = ['Etwas ganz Neues', 'Neues mit Hendl', 'Vegetarisch und sätt
 
 const FOOD_PICS = { cremig: 'pfanne', indisch: 'curry', asia: 'nudeln', mediterran: 'oel', deftig: 'gulasch', burger: 'burger' };
 
+/* Gerichte mit eigenem Bild; alle anderen nehmen das Bild ihrer Richtung */
+const DISH_PICS = Object.fromEntries(Object.entries({
+  spaghetti: 'zitronenpasta carbonara pestopasta bolognese', schnitzel: 'schnitzel', wrap: 'hendlwraps quesadillas', ofengemuese: 'ofenfeta',
+  suppe: 'linseneintopf', spaetzle: 'kaesespaetzle', gnocchi: 'gnocchi', tofu: 'teriyakitofu', wokreis: 'eierreis', salat: 'halloumicouscous',
+  shakshuka: 'shakshuka', flammkuchen: 'flammkuchen', schmarrn: 'kaiserschmarrn', risotto: 'zitronenrisotto', keule: 'senfhendl paprikahendl',
+  kokos: 'dal thaicurry', steak: 'steak',
+}).flatMap(([name, ids]) => ids.split(' ').map((id) => [id, name])));
+
 const food = {
   ui: { tab: 'ideen', time: 30, dir: '', veg: false, seen: [], pick: [], key: '', draft: '', busy: false, error: '', found: [], ctl: null, portions: 0, have: [], book: 'mine', find: '', form: null, cook: null, timers: [], paste: '', add: '', bag: false },
   /* Merkt sich auf diesem Gerät, wo man war: Filter, Ideen, Fund vom Koch, halb Getipptes */
@@ -214,7 +222,7 @@ Zutaten für 2 Personen, mit Menge zuerst, Einheiten nur g, ml, EL, TL, Stk, Dos
   },
 
   tile(d) {
-    return `<button class="dish-tile" data-act="food-open" data-id="${esc(d.id)}">${pic(FOOD_PICS[d.dir] || (d.own ? 'pinsel' : 'koch'), 'small')}<small>${book.get(d.id) ? '<i class="heart">♥</i> ' : ''}${esc(FOOD_DIRS.find(([k]) => k === d.dir)?.[1] || d.quelle || (d.own ? 'Eigenes Rezept' : 'Idee vom Koch'))}</small><b>${esc(d.name)}</b>${d.kurz ? `<span>${esc(d.kurz)}</span>` : ''}<em>${this.mins(d)}${d.meat ? '' : ' · ohne Fleisch'}${this.extra() && d.keeps ? ' · gut für morgen' : ''}</em></button>`;
+    return `<button class="dish-tile" data-act="food-open" data-id="${esc(d.id)}">${pic(DISH_PICS[d.id] || FOOD_PICS[d.dir] || (d.own ? 'pinsel' : 'koch'), 'small')}<small>${book.get(d.id) ? '<i class="heart">♥</i> ' : ''}${esc(FOOD_DIRS.find(([k]) => k === d.dir)?.[1] || d.quelle || (d.own ? 'Eigenes Rezept' : 'Idee vom Koch'))}</small><b>${esc(d.name)}</b>${d.kurz ? `<span>${esc(d.kurz)}</span>` : ''}<em>${this.mins(d)}${d.meat ? '' : ' · ohne Fleisch'}${this.extra() && d.keeps ? ' · gut für morgen' : ''}</em></button>`;
   },
   planned() {
     return this.plan().map((x) => { const d = this.get(x.id); return d ? `<div class="row"><button class="link grow" data-act="food-open" data-id="${esc(x.id)}"><b>${esc(d.name)}</b><br><small class="muted">${this.mins(d)}, ${fmtNum(x.portions)} ${x.portions === 1 ? 'Portion' : 'Portionen'}</small></button><button data-act="food-cooked" data-id="${esc(x.id)}">Gekocht</button><button data-act="food-drop" data-id="${esc(x.id)}" aria-label="${esc(d.name)} streichen">✕</button></div>` : ''; }).join('');
